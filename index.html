@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div id="app"></div>
+<script id="state" type="application/json">{"profile":{"photo":"","name":{"ar":"اسمك هنا","en":"Your Name"},"title":{"ar":"طالب ماجستير في علوم الحاسوب – الأنظمة الموزعة","en":"Master’s Student in Computer Science – Distributed Systems"},"bio":{"ar":"طالب جزائري مهتم بالأنظمة الموزعة، أبحث عن فرصة دكتوراه ممولة في أوروبا.","en":"Algerian student interested in distributed systems, seeking a funded PhD position in Europe."}},"links":[{"label":"Email","url":"mailto:you@example.com"},{"label":"GitHub","url":"https://github.com/"},{"label":"LinkedIn","url":"https://www.linkedin.com/"}],"sections":[{"title":{"ar":"التعليم","en":"Education"},"items":[{"title":{"ar":"ماجستير في علوم الحاسوب","en":"Master’s in Computer Science"},"sub":{"ar":"الجامعة · 2025 – الآن","en":"University · 2025 – Present"},"desc":{"ar":"تخصص الأنظمة الموزعة.","en":"Specialization in distributed systems."}}]},{"title":{"ar":"المشاريع","en":"Projects"},"items":[{"title":{"ar":"مشروع التخرج","en":"Graduation Project"},"sub":{"ar":"2026","en":"2026"},"desc":{"ar":"وصف قصير للمشروع.","en":"Short project description."}}]},{"title":{"ar":"المهارات واللغات","en":"Skills & Languages"},"items":[{"title":{"ar":"اللغات","en":"Languages"},"sub":{"ar":"","en":""},"desc":{"ar":"العربية، الفرنسية، الإنجليزية","en":"Arabic, French, English"}}]}]}</script>
+<script id="main">
+/* ===== Portfolio (public view) ===== */
+const $=s=>document.querySelector(s);
+const PF=window.PF={S:JSON.parse($('#state').textContent),lang:'ar'};
+try{const l=localStorage.getItem('pf-lang');if(l==='ar'||l==='en')PF.lang=l}catch(e){}
+PF.tx=o=>(o&&(o[PF.lang]||o[PF.lang==='ar'?'en':'ar']))||'';
+PF.h=function(tag,a,...c){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v!=null&&v!==false)e.setAttribute(k,v)}
+ c.flat(9).forEach(x=>{if(x==null||x===false)return;e.append(x.nodeType?x:document.createTextNode(x))});return e};
+PF.safe=u=>/^(https?:|mailto:)/i.test(u||'')?u:'#';
+PF.setLang=l=>{PF.lang=l;try{localStorage.setItem('pf-lang',l)}catch(e){}PF.render()};
+function viewer(d){const h=PF.h,tx=PF.tx,p=d.profile;
+ return h('div',{},h('div',{class:'hero'},
+  p.photo&&h('img',{class:'ph',src:p.photo,alt:''}),
+  h('h1',{},tx(p.name)),h('div',{class:'job'},tx(p.title)),h('div',{class:'bio'},tx(p.bio)),
+  h('div',{class:'links'},d.links.map(l=>h('a',{href:PF.safe(l.url),target:'_blank',rel:'noopener'},l.label)))),
+  d.sections.map(s=>h('section',{},h('h2',{},tx(s.title)),s.items.map(i=>h('div',{class:'item'},h('b',{},tx(i.title)),tx(i.sub)&&h('div',{class:'sub'},tx(i.sub)),tx(i.desc)&&h('div',{class:'desc'},tx(i.desc)))))));
+}
+PF.render=function(){const h=PF.h,L=PF.lang,A=window.PFAdmin,ed=A&&A.editing;
+ document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+ const d=ed?A.draft:PF.S;document.title=d.profile.name.en||d.profile.name.ar||'Portfolio';
+ $('#app').replaceChildren(h('div',{class:'wrap'},
+  h('div',{class:'bar'},h('button',{onclick:()=>PF.setLang(L==='ar'?'en':'ar')},L==='ar'?'English':'العربية'),A&&A.bar()),
+  ed?A.editor():viewer(PF.S),
+  A&&A.busy&&h('p',{class:'msg'},A.busy)));
+};
+PF.render();
+</script>
+<script src="admin.js"></script>
+</body></html>
