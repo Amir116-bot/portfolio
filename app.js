@@ -7,6 +7,14 @@
   const THEME_KEY = 'amir_portfolio_theme';
   const GH_CFG_KEY = 'amir_portfolio_gh_cfg_v1';
   const PIN_KEY = 'amir_portfolio_admin_pin_v1';
+  const AUTH_SESSION_KEY = 'amir_portfolio_sb_session_v1';
+
+  const SUPABASE_URL = 'https://ifkefywsqqupuiophsxd.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_IbP-LijS4PMbh4pf9ID3gw_DLjuKv-h';
+  const SUPABASE_TABLE = 'portfolio_data';
+  const SUPABASE_ROW_ID = 'main';
+  const SUPABASE_BUCKET = 'portfolio-media';
+  const ADMIN_EMAIL = 'nassphn@gmail.com';
 
   const DEFAULT_DATA = {
     profile: {
@@ -376,15 +384,215 @@
     return t;
   }
 
+  function getAuthSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.access_token && parsed.user && parsed.user.email) {
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveAuthSession(session) {
+    if (!session || !session.access_token) return null;
+    const expiresIn = Number(session.expires_in || 3600);
+    const stored = {
+      access_token: session.access_token,
+      refresh_token: session.refresh_token || '',
+      expires_at: session.expires_at || (Math.floor(Date.now() / 1000) + expiresIn),
+      user: session.user
+    };
+    try {
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(stored));
+    } catch (e) {}
+    return stored;
+  }
+
+  function clearAuthSession() {
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (e) {}
+  }
+
+  async function sbSignIn(email, password) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (cleanEmail !== ADMIN_EMAIL) {
+      const err = new Error('UNAUTHORIZED_EMAIL');
+      err.code = 'UNAUTHORIZED_EMAIL';
+      throw err;
+    }
+    const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email: cleanEmail, password: String(password || '') })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(body.msg || body.error_description || body.message || ('HTTP ' + res.status));
+      err.code = body.error_code || body.error || '';
+      throw err;
+    }
+    const userEmail = String((body.user && body.user.email) || '').toLowerCase();
+    if (userEmail !== ADMIN_EMAIL) {
+      throw new Error('UNAUTHORIZED_EMAIL');
+    }
+    return saveAuthSession(body);
+  }
+
+  async function sbRefreshSession(session) {
+    if (!session || !session.refresh_token) return null;
+    try {
+      const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      if (!res.ok) {
+        clearAuthSession();
+        return null;
+      }
+      const body = await res.json();
+      const userEmail = String((body.user && body.user.email) || '').toLowerCase();
+      if (userEmail !== ADMIN_EMAIL) {
+        clearAuthSession();
+        return null;
+      }
+      return saveAuthSession(body);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function sbGetValidSession() {
+    const s = getAuthSession();
+    if (!s || !s.user || String(s.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      clearAuthSession();
+      return null;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    if (s.expires_at && now < s.expires_at - 60) {
+      return s;
+    }
+    return await sbRefreshSession(s);
+  }
+
+  async function sbSignOut() {
+    const s = getAuthSession();
+    clearAuthSession();
+    if (s && s.access_token) {
+      try {
+        await fetch(SUPABASE_URL + '/auth/v1/logout', {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: 'Bearer ' + s.access_token
+          }
+        });
+      } catch (e) {}
+    }
+  }
+
+  async function sbUploadPhotoDataUrl(dataUrl, accessToken) {
+    const match = /^data:(image\/[a-z0-9+.-]+);base64,([a-z0-9+/=]+)$/i.exec(String(dataUrl || ''));
+    if (!match) return dataUrl;
+    const mime = match[1].toLowerCase();
+    const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+    const bin = atob(match[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: mime });
+    const fileName = 'avatar-' + Date.now() + '.' + ext;
+    try {
+      const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + SUPABASE_BUCKET + '/' + fileName, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + accessToken,
+          'Content-Type': mime,
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+      if (res.ok) {
+        return SUPABASE_URL + '/storage/v1/object/public/' + SUPABASE_BUCKET + '/' + fileName;
+      }
+    } catch (e) {}
+    return dataUrl;
+  }
+
+  async function sbSavePortfolioData(data) {
+    const session = await sbGetValidSession();
+    if (!session) {
+      const err = new Error('AUTH_REQUIRED');
+      err.code = 'AUTH_REQUIRED';
+      throw err;
+    }
+    const clean = normalizeData(data);
+    if (clean.profile.photo && clean.profile.photo.startsWith('data:image/')) {
+      clean.profile.photo = await sbUploadPhotoDataUrl(clean.profile.photo, session.access_token);
+    }
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + SUPABASE_TABLE + '?on_conflict=id', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=representation'
+      },
+      body: JSON.stringify({
+        id: SUPABASE_ROW_ID,
+        data: clean,
+        updated_at: new Date().toISOString()
+      })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(body.message || body.hint || ('HTTP ' + res.status));
+      err.code = body.code || '';
+      throw err;
+    }
+    return clean;
+  }
+
+  async function fetchFromSupabase() {
+    try {
+      const url = SUPABASE_URL + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(SUPABASE_ROW_ID) + '&select=data&limit=1';
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_KEY },
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0] && rows[0].data) {
+          return normalizeData(rows[0].data);
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
   async function fetchPublishedData() {
+    const sbData = await fetchFromSupabase();
+    if (sbData) {
+      return { data: sbData, fromRemote: true, source: 'supabase' };
+    }
     try {
       const res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
-        return { data: normalizeData(json), fromRemote: true };
+        return { data: normalizeData(json), fromRemote: true, source: 'json' };
       }
     } catch (e) {}
-    return { data: normalizeData(clone(DEFAULT_DATA)), fromRemote: false };
+    return { data: normalizeData(clone(DEFAULT_DATA)), fromRemote: false, source: 'default' };
   }
 
   function getLocalData() {
@@ -430,6 +638,10 @@
     STORAGE_KEY,
     GH_CFG_KEY,
     PIN_KEY,
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    SUPABASE_TABLE,
+    ADMIN_EMAIL,
     DEFAULT_DATA,
     svgIcon,
     el,
@@ -443,6 +655,13 @@
     applyLang,
     getTheme,
     applyTheme,
+    getAuthSession,
+    clearAuthSession,
+    sbSignIn,
+    sbGetValidSession,
+    sbSignOut,
+    sbSavePortfolioData,
+    fetchFromSupabase,
     fetchPublishedData,
     getLocalData,
     saveLocalData,

@@ -36,7 +36,7 @@
           themeDark: 'الوضع الداكن',
           themeLight: 'الوضع الفاتح',
           noSections: 'لا توجد أقسام معروضة حالياً. يمكنك إضافتها من لوحة التحكم.',
-          localPreviewNote: 'معاينة التعديلات المحلية (غير منشورة بعد على GitHub)',
+          localPreviewNote: 'معاينة التعديلات المحلية (غير محفوظة في قاعدة البيانات بعد)',
           openAdmin: 'فتح الأدمين',
           rights: 'جميع الحقوق محفوظة'
         },
@@ -47,7 +47,7 @@
           themeDark: 'Dark mode',
           themeLight: 'Light mode',
           noSections: 'No visible sections yet. Add or show sections from the Admin panel.',
-          localPreviewNote: 'Showing local browser edits (not yet published to GitHub)',
+          localPreviewNote: 'Showing local browser edits (not yet saved to the database)',
           openAdmin: 'Open Admin',
           rights: 'All rights reserved'
         }
@@ -116,10 +116,7 @@
                 class: 'btn btn-sm',
                 type: 'button',
                 onclick: function () { window.print(); }
-              }, PF.svgIcon('print', 16), t.print),
-              el('a', { class: 'btn btn-sm btn-primary', href: 'admin.html' },
-                PF.svgIcon('settings', 15), t.admin
-              )
+              }, PF.svgIcon('print', 16), t.print)
             )
           )
         );

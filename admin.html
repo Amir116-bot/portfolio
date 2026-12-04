@@ -17,33 +17,81 @@
     (function () {
       'use strict';
 
+      const SETUP_SQL = `-- Run once in Supabase -> SQL Editor
+create table if not exists public.portfolio_data (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.portfolio_data enable row level security;
+
+drop policy if exists "Public can read portfolio data" on public.portfolio_data;
+create policy "Public can read portfolio data"
+  on public.portfolio_data for select to anon, authenticated using (true);
+
+drop policy if exists "Admin can insert portfolio data" on public.portfolio_data;
+create policy "Admin can insert portfolio data"
+  on public.portfolio_data for insert to authenticated
+  with check (lower(auth.jwt() ->> 'email') = 'nassphn@gmail.com');
+
+drop policy if exists "Admin can update portfolio data" on public.portfolio_data;
+create policy "Admin can update portfolio data"
+  on public.portfolio_data for update to authenticated
+  using (lower(auth.jwt() ->> 'email') = 'nassphn@gmail.com')
+  with check (lower(auth.jwt() ->> 'email') = 'nassphn@gmail.com');
+
+drop policy if exists "Admin can delete portfolio data" on public.portfolio_data;
+create policy "Admin can delete portfolio data"
+  on public.portfolio_data for delete to authenticated
+  using (lower(auth.jwt() ->> 'email') = 'nassphn@gmail.com');
+
+insert into storage.buckets (id, name, public)
+values ('portfolio-media', 'portfolio-media', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Public can view portfolio media" on storage.objects;
+create policy "Public can view portfolio media"
+  on storage.objects for select to anon, authenticated
+  using (bucket_id = 'portfolio-media');
+
+drop policy if exists "Admin can upload portfolio media" on storage.objects;
+create policy "Admin can upload portfolio media"
+  on storage.objects for insert to authenticated
+  with check (bucket_id = 'portfolio-media' and lower(auth.jwt() ->> 'email') = 'nassphn@gmail.com');`;
+
       const UI = {
         ar: {
           pageTitle: 'لوحة تحكم الموقع الشخصي',
           backToSite: 'عرض الموقع',
+          signOut: 'تسجيل الخروج',
           langSwitch: 'English',
           themeDark: 'الوضع الداكن',
           themeLight: 'الوضع الفاتح',
           tabProfile: 'الملف الشخصي والروابط',
           tabSections: 'الأقسام والعناصر',
-          tabPublish: 'النشر والحفظ',
-          localDraftBanner: 'التعديلات محفوظة محلياً في المتصفح وجاهزة للمعاينة. لنشرها على موقعك في GitHub استخدم تبويب "النشر والحفظ".',
-          publishedSyncedBanner: 'البيانات متطابقة مع النسخة المنشورة.',
+          tabPublish: 'قاعدة البيانات والنشر',
+          localDraftBanner: 'لديك تعديلات محفوظة محلياً للمعاينة. اضغط "حفظ ونشر في قاعدة البيانات" لتظهر لجميع الزوار.',
+          publishedSyncedBanner: 'البيانات متطابقة مع النسخة المنشورة حالياً.',
           discardDraft: 'تراجع عن المسودة',
-          publishNow: 'نشر على GitHub',
+          saveToDbBtn: 'حفظ ونشر في قاعدة البيانات',
+          savingToDb: 'جاري الحفظ في Supabase...',
+          savedToDbOk: 'تم حفظ التعديلات والصورة في قاعدة البيانات بنجاح! أصبحت ظاهرة للجميع.',
+          dbMissingTable: 'جدول portfolio_data غير موجود بعد في Supabase. نفّذ كود الإعداد في Supabase SQL Editor ثم أعد المحاولة.',
+          dbAuthExpired: 'انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.',
           photoTitle: 'الصورة الشخصية',
           uploadPhoto: 'رفع صورة من الجهاز',
           removePhoto: 'حذف الصورة',
           photoUrl: 'أو رابط الصورة (URL / مسار)',
           photoUrlPh: 'https://... أو photo.jpg',
-          photoHint: 'يتم تصغير الصورة وضغطها تلقائياً عند الرفع لتعمل بسرعة داخل الموقع.',
+          photoHint: 'عند الحفظ في قاعدة البيانات، يتم رفع صورتك تلقائياً إلى Supabase Storage لتظهر لجميع الزوار.',
           personalInfo: 'المعلومات الشخصية والسيرة الذاتية',
           name: 'الاسم الكامل',
           title: 'المسمى الوظيفي / التخصص',
           status: 'الحالة / شارة التوفر',
           location: 'الموقع / المدينة',
           bio: 'نبذة شخصية (Bio)',
-          email: 'البريد الإلكتروني',
+          email: 'البريد الإلكتروني (للعرض في الـ CV)',
           phone: 'رقم الهاتف',
           arPlaceholder: 'بالعربية',
           enPlaceholder: 'In English',
@@ -79,13 +127,31 @@
           confirmDeleteSection: 'هل أنت متأكد من حذف هذا القسم وجميع عناصره؟',
           confirmDeleteItem: 'هل أنت متأكد من حذف هذا العنصر؟',
           confirmReset: 'هل تريد استعادة البيانات الافتراضية؟ سيتم استبدال تعديلاتك الحالية.',
-          confirmDiscard: 'هل تريد حذف المسودة المحلية والعودة للبيانات المنشورة في data.json؟',
-          collapse: 'طي',
-          expand: 'توسيع',
+          confirmDiscard: 'هل تريد حذف المسودة المحلية والعودة للبيانات المنشورة؟',
           moveUp: 'تحريك لأعلى',
           moveDown: 'تحريك لأسفل',
-          ghTitle: 'النشر المباشر إلى GitHub',
-          ghDesc: 'يقوم هذا الخيار بتحديث ملف data.json مباشرة في مستودعك على GitHub ليظهر التعديل لجميع الزوار خلال ثوانٍ.',
+          loginTitle: 'تسجيل الدخول إلى لوحة التحكم',
+          loginDesc: 'أدخل البريد الإلكتروني وكلمة السر المرتبطين بحساب الأدمين في Supabase.',
+          loginEmail: 'البريد الإلكتروني',
+          loginPassword: 'كلمة السر',
+          loginBtn: 'دخول',
+          loggingIn: 'جاري التحقق...',
+          checkingSession: 'جاري التحقق من الجلسة...',
+          errUnauthorized: 'هذا البريد الإلكتروني غير مصرح له بفتح لوحة التحكم.',
+          errInvalidCreds: 'البريد الإلكتروني أو كلمة السر غير صحيحة، أو لم يتم إنشاء المستخدم في Supabase Authentication بعد.',
+          errUnconfirmed: 'الحساب بحاجة لتأكيد البريد الإلكتروني في Supabase (أو تفعيل Auto Confirm User عند إنشاء المستخدم).',
+          errEmptyCreds: 'يرجى إدخال البريد الإلكتروني وكلمة السر.',
+          setupGuideTitle: 'خطوات تفعيل قاعدة البيانات والمستخدم في Supabase (مرة واحدة)',
+          setupStep1: 'في لوحة Supabase افتح Authentication > Users > Add user > Create new user، وأدخل البريد nassphn@gmail.com وكلمة السر مع تفعيل Auto Confirm User.',
+          setupStep2: 'في لوحة Supabase افتح SQL Editor وشغّل كود الإعداد التالي (أو من ملف supabase_setup.sql) لإنشاء جدول البيانات ومجلد الصور:',
+          copySql: 'نسخ كود SQL',
+          sqlCopied: 'تم نسخ كود SQL!',
+          dbPanelTitle: 'قاعدة بيانات Supabase (التخزين الفوري للزوار)',
+          dbPanelDesc: 'الموقع مرتبط بمشروع Supabase لعرض صورتك ومعلوماتك لجميع الزوار مباشرة دون الحاجة لإعادة رفع الملفات.',
+          dbConnectedUrl: 'رابط قاعدة البيانات:',
+          dbSignedAs: 'مسجّل الدخول كـ:',
+          ghTitle: 'النشر البديل إلى GitHub (data.json)',
+          ghDesc: 'خيار إضافي لمزامنة ملف data.json داخل مستودع GitHub.',
           ghOwner: 'اسم المستخدم (Owner)',
           ghRepo: 'اسم المستودع (Repository)',
           ghBranch: 'الفرع (Branch)',
@@ -93,38 +159,17 @@
           ghToken: 'رمز الوصول الشخصي (GitHub PAT)',
           ghRemember: 'حفظ الرمز في هذا المتصفح فقط (localStorage)',
           ghTest: 'اختبار الاتصال',
-          ghPublishBtn: 'نشر التعديلات إلى GitHub الآن',
+          ghPublishBtn: 'نشر إلى GitHub',
           ghPublishing: 'جاري النشر...',
           ghNeedToken: 'يرجى إدخال رمز GitHub PAT أولاً.',
           ghPublishedOk: 'تم تحديث data.json على GitHub بنجاح!',
-          ghTestOk: 'تم الاتصال بالمستودع بنجاح! الصلاحيات جاهزة للنشر.',
-          ghGuideTitle: 'كيف تحصل على رمز GitHub PAT؟',
-          ghGuideSteps: [
-            'افتح GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens.',
-            'اضغط Generate new token واختر المستودع portfolio فقط.',
-            'من Repository permissions امنح صلاحية Read and write لخيار Contents.',
-            'انسخ الرمز والصقه هنا ثم اضغط نشر التعديلات.'
-          ],
+          ghTestOk: 'تم الاتصال بالمستودع بنجاح!',
           backupTitle: 'التصدير والاستيراد اليدوي (data.json)',
-          backupDesc: 'يمكنك أيضاً تنزيل ملف data.json ورفعه يدوياً إلى GitHub، أو استيراد نسخة محفوظة سابقاً.',
+          backupDesc: 'تنزيل نسخة احتياطية من بياناتك أو استيراد ملف JSON سابق.',
           downloadJson: 'تنزيل data.json',
           importJson: 'استيراد data.json',
           resetDefault: 'استعادة البيانات الافتراضية',
-          pinTitle: 'قفل الأدمين برمز PIN (اختياري)',
-          pinDesc: 'يضيف رمز حماية محلي عند فتح صفحة admin.html على هذا المتصفح.',
-          pinInput: 'أدخل رمز PIN جديد (4 أرقام أو أكثر)',
-          pinSave: 'تعيين / تحديث PIN',
-          pinClear: 'إزالة PIN',
-          pinActive: 'الحماية برمز PIN مفعّلة على هذا المتصفح.',
-          pinInactive: 'لا يوجد رمز PIN مفعّل حالياً.',
-          pinUnlockTitle: 'لوحة التحكم محمية',
-          pinUnlockDesc: 'أدخل رمز PIN لفتح لوحة تحكم الموقع الشخصي.',
-          pinUnlockBtn: 'فتح لوحة التحكم',
-          pinWrong: 'رمز PIN غير صحيح.',
-          pinTooShort: 'يرجى إدخال رمز من 4 أحرف/أرقام على الأقل.',
-          pinSavedMsg: 'تم حفظ رمز PIN بنجاح.',
-          pinClearedMsg: 'تمت إزالة رمز PIN.',
-          savedToast: 'تم الحفظ محلياً',
+          savedToast: 'تم الحفظ محلياً للمعاينة',
           importedToast: 'تم استيراد البيانات بنجاح',
           invalidJsonToast: 'ملف JSON غير صالح',
           noSections: 'لا توجد أقسام بعد. أضف أول قسم من الأزرار أعلاه.'
@@ -132,29 +177,34 @@
         en: {
           pageTitle: 'Portfolio Admin Panel',
           backToSite: 'View Site',
+          signOut: 'Sign Out',
           langSwitch: 'العربية',
           themeDark: 'Dark mode',
           themeLight: 'Light mode',
           tabProfile: 'Profile & Links',
           tabSections: 'Sections & Items',
-          tabPublish: 'Save & Publish',
-          localDraftBanner: 'Your edits are saved locally in this browser for preview. To publish them live on GitHub, use the "Save & Publish" tab.',
-          publishedSyncedBanner: 'Editor matches the published data.',
+          tabPublish: 'Database & Publish',
+          localDraftBanner: 'You have local preview edits. Click "Save & Publish to Database" so all visitors see them.',
+          publishedSyncedBanner: 'Editor matches the currently published data.',
           discardDraft: 'Discard Local Draft',
-          publishNow: 'Publish to GitHub',
+          saveToDbBtn: 'Save & Publish to Database',
+          savingToDb: 'Saving to Supabase...',
+          savedToDbOk: 'Saved to Supabase! Your photo and CV changes are now live for everyone.',
+          dbMissingTable: 'Table portfolio_data does not exist in Supabase yet. Run the setup SQL in Supabase SQL Editor first.',
+          dbAuthExpired: 'Session expired. Please sign in again.',
           photoTitle: 'Profile Photo',
           uploadPhoto: 'Upload Photo',
           removePhoto: 'Remove Photo',
           photoUrl: 'Or Image URL / Path',
           photoUrlPh: 'https://... or photo.jpg',
-          photoHint: 'Uploaded photos are automatically resized & compressed for fast loading.',
+          photoHint: 'When saved to the database, your uploaded photo is stored in Supabase Storage so everyone can view it.',
           personalInfo: 'Personal & CV Information',
           name: 'Full Name',
           title: 'Headline / Role',
           status: 'Availability / Status Badge',
           location: 'Location',
           bio: 'Bio / Summary',
-          email: 'Email',
+          email: 'Email (displayed on CV)',
           phone: 'Phone',
           arPlaceholder: 'بالعربية',
           enPlaceholder: 'In English',
@@ -190,13 +240,31 @@
           confirmDeleteSection: 'Delete this section and all of its items?',
           confirmDeleteItem: 'Delete this item?',
           confirmReset: 'Reset everything to default template data?',
-          confirmDiscard: 'Discard local draft edits and reload published data.json?',
-          collapse: 'Collapse',
-          expand: 'Expand',
+          confirmDiscard: 'Discard local draft edits and reload published data?',
           moveUp: 'Move Up',
           moveDown: 'Move Down',
-          ghTitle: 'Direct Publish to GitHub',
-          ghDesc: 'Commits updated data.json directly to your GitHub repository so visitors see changes within seconds.',
+          loginTitle: 'Admin Sign In',
+          loginDesc: 'Enter the admin email and password configured in Supabase Authentication.',
+          loginEmail: 'Email',
+          loginPassword: 'Password',
+          loginBtn: 'Sign In',
+          loggingIn: 'Signing in...',
+          checkingSession: 'Checking session...',
+          errUnauthorized: 'This email is not authorized for the Admin panel.',
+          errInvalidCreds: 'Invalid email or password, or the user has not been created in Supabase Authentication yet.',
+          errUnconfirmed: 'Email not confirmed in Supabase. Enable "Auto Confirm User" when creating the user.',
+          errEmptyCreds: 'Please enter both email and password.',
+          setupGuideTitle: 'One-time Supabase Setup Steps',
+          setupStep1: 'In Supabase Dashboard go to Authentication > Users > Add user > Create new user with email nassphn@gmail.com, your password, and check Auto Confirm User.',
+          setupStep2: 'In Supabase Dashboard open SQL Editor and run the SQL below (also saved in supabase_setup.sql) to create the data table and photo bucket:',
+          copySql: 'Copy SQL',
+          sqlCopied: 'SQL copied!',
+          dbPanelTitle: 'Supabase Database (Live Visitor Sync)',
+          dbPanelDesc: 'Connected to Supabase so your photo and CV updates appear immediately for all visitors.',
+          dbConnectedUrl: 'Database URL:',
+          dbSignedAs: 'Signed in as:',
+          ghTitle: 'Optional GitHub Sync (data.json)',
+          ghDesc: 'Optional backup to also commit data.json into your GitHub repository.',
           ghOwner: 'GitHub Owner',
           ghRepo: 'Repository Name',
           ghBranch: 'Branch',
@@ -204,38 +272,17 @@
           ghToken: 'GitHub Personal Access Token (PAT)',
           ghRemember: 'Remember token in this browser (localStorage)',
           ghTest: 'Test Connection',
-          ghPublishBtn: 'Publish Changes to GitHub',
+          ghPublishBtn: 'Publish to GitHub',
           ghPublishing: 'Publishing...',
           ghNeedToken: 'Please enter a GitHub PAT token first.',
           ghPublishedOk: 'Successfully committed data.json to GitHub!',
-          ghTestOk: 'Connected to repository! Ready to publish.',
-          ghGuideTitle: 'How to create a GitHub PAT?',
-          ghGuideSteps: [
-            'Go to GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens.',
-            'Click Generate new token and select only the portfolio repository.',
-            'Under Repository permissions, grant Read and write access to Contents.',
-            'Copy the token, paste it here, and click Publish.'
-          ],
+          ghTestOk: 'Connected to repository!',
           backupTitle: 'Manual Export / Import (data.json)',
-          backupDesc: 'You can also download data.json and upload it manually to GitHub, or import an existing JSON backup.',
+          backupDesc: 'Download a JSON backup or import an existing data.json file.',
           downloadJson: 'Download data.json',
           importJson: 'Import data.json',
           resetDefault: 'Reset to Defaults',
-          pinTitle: 'Optional Admin PIN Lock',
-          pinDesc: 'Adds a local browser PIN prompt before opening admin.html on this device.',
-          pinInput: 'New PIN (4+ characters)',
-          pinSave: 'Set / Update PIN',
-          pinClear: 'Remove PIN',
-          pinActive: 'PIN lock is enabled on this browser.',
-          pinInactive: 'No PIN lock is set.',
-          pinUnlockTitle: 'Admin Panel Locked',
-          pinUnlockDesc: 'Enter your PIN to access the portfolio admin dashboard.',
-          pinUnlockBtn: 'Unlock',
-          pinWrong: 'Incorrect PIN.',
-          pinTooShort: 'Please enter at least 4 characters.',
-          pinSavedMsg: 'PIN saved.',
-          pinClearedMsg: 'PIN removed.',
-          savedToast: 'Saved locally',
+          savedToast: 'Saved locally for preview',
           importedToast: 'Imported data.json',
           invalidJsonToast: 'Invalid JSON file',
           noSections: 'No sections yet. Add one using the buttons above.'
@@ -279,23 +326,6 @@
         } catch (e) {}
       }
 
-      async function sha256Hex(str) {
-        const buf = new TextEncoder().encode(str);
-        if (crypto && crypto.subtle) {
-          const hash = await crypto.subtle.digest('SHA-256', buf);
-          return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
-        }
-        return btoa(unescape(encodeURIComponent(str)));
-      }
-
-      function getStoredPinHash() {
-        try {
-          return localStorage.getItem(PF.PIN_KEY) || '';
-        } catch (e) {
-          return '';
-        }
-      }
-
       const state = {
         lang: PF.applyLang(PF.getLang()),
         theme: PF.applyTheme(PF.getTheme()),
@@ -307,9 +337,14 @@
         gh: loadGhConfig(),
         ghStatus: null,
         ghBusy: false,
-        pinHash: getStoredPinHash(),
-        unlocked: !getStoredPinHash(),
-        pinError: '',
+        checkingAuth: true,
+        session: null,
+        loginEmail: '',
+        loginPassword: '',
+        loginBusy: false,
+        loginError: '',
+        dbBusy: false,
+        dbStatus: null,
         toast: '',
         toastTimer: null
       };
@@ -321,15 +356,14 @@
         state.toastTimer = setTimeout(function () {
           state.toast = '';
           renderToastOnly();
-        }, 2800);
+        }, 3000);
       }
 
       function renderToastOnly() {
         const existing = document.getElementById('admin-toast');
         if (existing) existing.remove();
         if (state.toast) {
-          const node = PF.el('div', { id: 'admin-toast', class: 'toast' }, state.toast);
-          document.body.appendChild(node);
+          document.body.appendChild(PF.el('div', { id: 'admin-toast', class: 'toast' }, state.toast));
         }
       }
 
@@ -418,6 +452,35 @@
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
+      }
+
+      async function saveToDatabase() {
+        const t = UI[state.lang];
+        state.dbBusy = true;
+        state.dbStatus = null;
+        render();
+        try {
+          const saved = await PF.sbSavePortfolioData(state.data);
+          PF.clearLocalData();
+          state.data = saved;
+          state.published = PF.clone(saved);
+          state.hasLocalOverride = false;
+          state.dbStatus = { type: 'success', text: t.savedToDbOk };
+          showToast(t.savedToDbOk);
+        } catch (err) {
+          if (err.code === 'AUTH_REQUIRED' || err.message === 'AUTH_REQUIRED') {
+            state.session = null;
+            state.loginError = t.dbAuthExpired;
+          } else if (err.code === 'PGRST205' || /portfolio_data/i.test(err.message || '')) {
+            state.tab = 'publish';
+            state.dbStatus = { type: 'danger', text: t.dbMissingTable };
+          } else {
+            state.dbStatus = { type: 'danger', text: err.message || 'Error' };
+          }
+        } finally {
+          state.dbBusy = false;
+          render();
+        }
       }
 
       function utf8ToBase64(str) {
@@ -552,6 +615,28 @@
           }
         };
         reader.readAsText(file);
+      }
+
+      function renderSetupSqlDetails() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        return el('details', { class: 'admin-alert', style: 'margin-bottom:0' },
+          el('summary', { style: 'cursor:pointer;font-weight:700' }, t.setupGuideTitle),
+          el('ol', { style: 'margin:10px 0 6px;padding-inline-start:20px' },
+            el('li', {}, t.setupStep1),
+            el('li', {}, t.setupStep2)
+          ),
+          el('pre', { class: 'code-box' }, SETUP_SQL),
+          el('button', {
+            type: 'button',
+            class: 'btn btn-sm',
+            onclick: function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(SETUP_SQL).then(() => showToast(t.sqlCopied));
+              }
+            }
+          }, t.copySql)
+        );
       }
 
       function renderProfileTab() {
@@ -866,64 +951,25 @@
           }
         });
 
-        let newPinValue = '';
-        const pinInput = el('input', {
-          type: 'password',
-          class: 'input',
-          dir: 'ltr',
-          placeholder: t.pinInput,
-          oninput: function (e) { newPinValue = e.target.value; }
-        });
-
-        const ghPanel = el('section', { class: 'panel' },
+        const dbPanel = el('section', { class: 'panel' },
           el('div', { class: 'panel-head' },
-            el('h2', { class: 'panel-title' }, t.ghTitle)
+            el('h2', { class: 'panel-title' }, t.dbPanelTitle)
           ),
-          el('p', { class: 'muted', style: 'margin-top:0' }, t.ghDesc),
-          state.ghStatus && el('div', { class: 'admin-alert ' + state.ghStatus.type }, state.ghStatus.text),
-          el('div', { class: 'bi-grid' },
-            simpleField(t.ghOwner, cfg.owner, (v) => { cfg.owner = v; saveGhConfig(cfg); }),
-            simpleField(t.ghRepo, cfg.repo, (v) => { cfg.repo = v; saveGhConfig(cfg); })
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.dbPanelDesc),
+          state.dbStatus && el('div', { class: 'admin-alert ' + state.dbStatus.type }, state.dbStatus.text),
+          el('div', { class: 'admin-alert' },
+            el('div', {}, el('strong', {}, t.dbConnectedUrl + ' '), el('code', { dir: 'ltr' }, PF.SUPABASE_URL)),
+            el('div', {}, el('strong', {}, t.dbSignedAs + ' '), el('code', { dir: 'ltr' }, state.session && state.session.user ? state.session.user.email : PF.ADMIN_EMAIL))
           ),
-          el('div', { class: 'bi-grid' },
-            simpleField(t.ghBranch, cfg.branch, (v) => { cfg.branch = v; saveGhConfig(cfg); }),
-            simpleField(t.ghPath, cfg.path, (v) => { cfg.path = v; saveGhConfig(cfg); })
-          ),
-          simpleField(t.ghToken, cfg.token, (v) => { cfg.token = v; saveGhConfig(cfg); }, {
-            type: 'password',
-            placeholder: 'github_pat_... / ghp_...'
-          }),
-          el('label', { class: 'row', style: 'margin-bottom:16px;font-size:13.5px;cursor:pointer' },
-            el('input', {
-              type: 'checkbox',
-              checked: cfg.rememberToken,
-              onchange: function (e) {
-                cfg.rememberToken = e.target.checked;
-                saveGhConfig(cfg);
-              }
-            }),
-            el('span', {}, t.ghRemember)
-          ),
-          el('div', { class: 'row', style: 'margin-bottom:16px' },
+          el('div', { class: 'row', style: 'margin-bottom:14px' },
             el('button', {
               type: 'button',
               class: 'btn btn-primary',
-              disabled: state.ghBusy,
-              onclick: publishToGithub
-            }, PF.svgIcon('upload', 16), state.ghBusy ? t.ghPublishing : t.ghPublishBtn),
-            el('button', {
-              type: 'button',
-              class: 'btn',
-              disabled: state.ghBusy,
-              onclick: testGithubConnection
-            }, PF.svgIcon('check', 16), t.ghTest)
+              disabled: state.dbBusy,
+              onclick: saveToDatabase
+            }, PF.svgIcon('check', 16), state.dbBusy ? t.savingToDb : t.saveToDbBtn)
           ),
-          el('details', { class: 'admin-alert', style: 'margin-bottom:0' },
-            el('summary', { style: 'cursor:pointer;font-weight:700' }, t.ghGuideTitle),
-            el('ol', { style: 'margin:8px 0 0;padding-inline-start:20px' },
-              t.ghGuideSteps.map((step) => el('li', {}, step))
-            )
-          )
+          renderSetupSqlDetails()
         );
 
         const backupPanel = el('section', { class: 'panel' },
@@ -935,7 +981,7 @@
           el('div', { class: 'row' },
             el('button', {
               type: 'button',
-              class: 'btn btn-primary btn-sm',
+              class: 'btn btn-sm',
               onclick: downloadJsonFile
             }, PF.svgIcon('download', 15), t.downloadJson),
             el('button', {
@@ -968,86 +1014,158 @@
           )
         );
 
-        const pinPanel = el('section', { class: 'panel' },
+        const ghPanel = el('section', { class: 'panel' },
           el('div', { class: 'panel-head' },
-            el('h2', { class: 'panel-title' }, t.pinTitle)
+            el('h2', { class: 'panel-title' }, t.ghTitle)
           ),
-          el('p', { class: 'muted', style: 'margin-top:0' }, t.pinDesc),
-          el('div', { class: 'admin-alert' }, state.pinHash ? t.pinActive : t.pinInactive),
-          el('div', { class: 'field' }, pinInput),
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.ghDesc),
+          state.ghStatus && el('div', { class: 'admin-alert ' + state.ghStatus.type }, state.ghStatus.text),
+          el('div', { class: 'bi-grid' },
+            simpleField(t.ghOwner, cfg.owner, (v) => { cfg.owner = v; saveGhConfig(cfg); }),
+            simpleField(t.ghRepo, cfg.repo, (v) => { cfg.repo = v; saveGhConfig(cfg); })
+          ),
+          el('div', { class: 'bi-grid' },
+            simpleField(t.ghBranch, cfg.branch, (v) => { cfg.branch = v; saveGhConfig(cfg); }),
+            simpleField(t.ghPath, cfg.path, (v) => { cfg.path = v; saveGhConfig(cfg); })
+          ),
+          simpleField(t.ghToken, cfg.token, (v) => { cfg.token = v; saveGhConfig(cfg); }, {
+            type: 'password',
+            placeholder: 'github_pat_... / ghp_...'
+          }),
+          el('label', { class: 'row', style: 'margin-bottom:14px;font-size:13.5px;cursor:pointer' },
+            el('input', {
+              type: 'checkbox',
+              checked: cfg.rememberToken,
+              onchange: function (e) {
+                cfg.rememberToken = e.target.checked;
+                saveGhConfig(cfg);
+              }
+            }),
+            el('span', {}, t.ghRemember)
+          ),
           el('div', { class: 'row' },
             el('button', {
               type: 'button',
-              class: 'btn btn-sm btn-primary',
-              onclick: async function () {
-                const raw = newPinValue.trim();
-                if (raw.length < 4) {
-                  showToast(t.pinTooShort);
-                  return;
-                }
-                const hash = await sha256Hex(raw);
-                localStorage.setItem(PF.PIN_KEY, hash);
-                state.pinHash = hash;
-                showToast(t.pinSavedMsg);
-                render();
-              }
-            }, PF.svgIcon('lock', 14), t.pinSave),
-            state.pinHash && el('button', {
+              class: 'btn btn-sm',
+              disabled: state.ghBusy,
+              onclick: publishToGithub
+            }, PF.svgIcon('upload', 15), state.ghBusy ? t.ghPublishing : t.ghPublishBtn),
+            el('button', {
               type: 'button',
-              class: 'btn btn-sm btn-danger',
-              onclick: function () {
-                localStorage.removeItem(PF.PIN_KEY);
-                state.pinHash = '';
-                showToast(t.pinClearedMsg);
-                render();
-              }
-            }, t.pinClear)
+              class: 'btn btn-sm',
+              disabled: state.ghBusy,
+              onclick: testGithubConnection
+            }, PF.svgIcon('check', 15), t.ghTest)
           )
         );
 
-        return [ghPanel, backupPanel, pinPanel];
+        return [dbPanel, backupPanel, ghPanel];
       }
 
-      function renderLockScreen() {
+      async function handleLoginSubmit(e) {
+        e.preventDefault();
+        const t = UI[state.lang];
+        const email = state.loginEmail.trim();
+        const password = state.loginPassword;
+        if (!email || !password) {
+          state.loginError = t.errEmptyCreds;
+          render();
+          return;
+        }
+        state.loginBusy = true;
+        state.loginError = '';
+        render();
+        try {
+          const session = await PF.sbSignIn(email, password);
+          state.session = session;
+          state.loginPassword = '';
+          const loaded = await PF.loadPortfolioState();
+          state.data = loaded.data;
+          state.published = loaded.published;
+          state.hasLocalOverride = loaded.hasLocalOverride;
+        } catch (err) {
+          const msg = String(err.message || '');
+          if (err.code === 'UNAUTHORIZED_EMAIL' || msg === 'UNAUTHORIZED_EMAIL') {
+            state.loginError = t.errUnauthorized;
+          } else if (/email not confirmed/i.test(msg)) {
+            state.loginError = t.errUnconfirmed;
+          } else if (/invalid login credentials/i.test(msg) || err.code === 'invalid_credentials') {
+            state.loginError = t.errInvalidCreds;
+          } else {
+            state.loginError = msg;
+          }
+        } finally {
+          state.loginBusy = false;
+          render();
+        }
+      }
+
+      function renderLoginScreen() {
         const el = PF.el;
         const t = UI[state.lang];
-        let attempt = '';
 
-        const input = el('input', {
+        if (state.checkingAuth) {
+          return el('main', { class: 'admin-wrap' },
+            el('div', { class: 'panel pin-card login-head' },
+              el('p', { class: 'muted' }, t.checkingSession)
+            )
+          );
+        }
+
+        const emailInput = el('input', {
+          type: 'email',
+          class: 'input',
+          dir: 'ltr',
+          autocomplete: 'email',
+          placeholder: 'name@example.com',
+          value: state.loginEmail,
+          oninput: function (e) { state.loginEmail = e.target.value; }
+        });
+        emailInput.value = state.loginEmail;
+
+        const passInput = el('input', {
           type: 'password',
           class: 'input',
           dir: 'ltr',
-          placeholder: 'PIN',
-          oninput: function (e) { attempt = e.target.value; }
+          autocomplete: 'current-password',
+          placeholder: '••••••••',
+          value: state.loginPassword,
+          oninput: function (e) { state.loginPassword = e.target.value; }
         });
+        passInput.value = state.loginPassword;
 
         const form = el('form', {
           class: 'panel pin-card',
-          onsubmit: async function (e) {
-            e.preventDefault();
-            const hash = await sha256Hex(attempt.trim());
-            if (hash === state.pinHash) {
-              state.unlocked = true;
-              state.pinError = '';
-              render();
-            } else {
-              state.pinError = t.pinWrong;
-              render();
-            }
-          }
+          onsubmit: handleLoginSubmit
         },
-          el('div', { style: 'margin-bottom:12px;color:var(--accent)' }, PF.svgIcon('lock', 36)),
-          el('h1', { class: 'panel-title', style: 'margin-bottom:8px' }, t.pinUnlockTitle),
-          el('p', { class: 'muted', style: 'margin-top:0' }, t.pinUnlockDesc),
-          state.pinError && el('div', { class: 'admin-alert danger' }, state.pinError),
-          el('div', { class: 'field' }, input),
-          el('div', { class: 'row', style: 'justify-content:center' },
-            el('button', { type: 'submit', class: 'btn btn-primary' }, t.pinUnlockBtn),
-            el('a', { href: 'index.html', class: 'btn' }, t.backToSite)
+          el('div', { class: 'login-head' },
+            el('div', { style: 'margin-bottom:10px;color:var(--accent)' }, PF.svgIcon('lock', 36)),
+            el('h1', { class: 'panel-title', style: 'margin-bottom:6px' }, t.loginTitle),
+            el('p', { class: 'muted', style: 'margin:0' }, t.loginDesc)
+          ),
+          state.loginError && el('div', { class: 'admin-alert danger' }, state.loginError),
+          el('div', { class: 'field' },
+            el('label', { class: 'field-label' }, t.loginEmail),
+            emailInput
+          ),
+          el('div', { class: 'field' },
+            el('label', { class: 'field-label' }, t.loginPassword),
+            passInput
+          ),
+          el('div', { class: 'row', style: 'justify-content:space-between;margin-top:16px' },
+            el('a', { href: 'index.html', class: 'btn' }, t.backToSite),
+            el('button', {
+              type: 'submit',
+              class: 'btn btn-primary',
+              disabled: state.loginBusy
+            }, PF.svgIcon('lock', 15), state.loginBusy ? t.loggingIn : t.loginBtn)
           )
         );
 
-        return el('main', { class: 'admin-wrap' }, form);
+        return el('main', { class: 'admin-wrap' },
+          form,
+          el('div', { style: 'max-width:680px;margin:0 auto' }, renderSetupSqlDetails())
+        );
       }
 
       function render() {
@@ -1081,13 +1199,23 @@
                   state.theme = PF.applyTheme(state.theme === 'dark' ? 'light' : 'dark');
                   render();
                 }
-              }, PF.svgIcon(state.theme === 'dark' ? 'sun' : 'moon', 15))
+              }, PF.svgIcon(state.theme === 'dark' ? 'sun' : 'moon', 15)),
+              state.session && el('button', {
+                type: 'button',
+                class: 'btn btn-sm btn-danger',
+                onclick: async function () {
+                  await PF.sbSignOut();
+                  state.session = null;
+                  state.dbStatus = null;
+                  render();
+                }
+              }, t.signOut)
             )
           )
         );
 
-        if (!state.unlocked) {
-          document.getElementById('root').replaceChildren(topbar, renderLockScreen());
+        if (state.checkingAuth || !state.session) {
+          document.getElementById('root').replaceChildren(topbar, renderLoginScreen());
           renderToastOnly();
           return;
         }
@@ -1100,16 +1228,22 @@
                 el('button', {
                   type: 'button',
                   class: 'btn btn-sm btn-primary',
-                  onclick: function () {
-                    state.tab = 'publish';
-                    render();
-                  }
-                }, PF.svgIcon('upload', 14), t.publishNow)
+                  disabled: state.dbBusy,
+                  onclick: saveToDatabase
+                }, PF.svgIcon('check', 14), state.dbBusy ? t.savingToDb : t.saveToDbBtn)
               )
             )
           : el('div', { class: 'admin-banner' },
               el('span', { class: 'muted' }, t.publishedSyncedBanner),
-              el('a', { class: 'btn btn-sm', href: 'index.html' }, t.backToSite)
+              el('div', { class: 'row' },
+                el('a', { class: 'btn btn-sm', href: 'index.html' }, t.backToSite),
+                el('button', {
+                  type: 'button',
+                  class: 'btn btn-sm btn-primary',
+                  disabled: state.dbBusy,
+                  onclick: saveToDatabase
+                }, PF.svgIcon('check', 14), state.dbBusy ? t.savingToDb : t.saveToDbBtn)
+              )
             );
 
         const tabs = el('div', { class: 'tabs' },
@@ -1136,18 +1270,29 @@
 
         document.getElementById('root').replaceChildren(
           topbar,
-          el('main', { class: 'admin-wrap' }, banner, tabs, bodyContent)
+          el('main', { class: 'admin-wrap' },
+            banner,
+            state.dbStatus && state.tab !== 'publish' && el('div', { class: 'admin-alert ' + state.dbStatus.type }, state.dbStatus.text),
+            tabs,
+            bodyContent
+          )
         );
         renderToastOnly();
       }
 
       render();
-      PF.loadPortfolioState().then(function (loaded) {
-        state.data = loaded.data;
-        state.published = loaded.published;
-        state.hasLocalOverride = loaded.hasLocalOverride;
+      (async function init() {
+        const session = await PF.sbGetValidSession();
+        state.session = session;
+        state.checkingAuth = false;
+        if (session) {
+          const loaded = await PF.loadPortfolioState();
+          state.data = loaded.data;
+          state.published = loaded.published;
+          state.hasLocalOverride = loaded.hasLocalOverride;
+        }
         render();
-      });
+      })();
     })();
   </script>
 </body>
