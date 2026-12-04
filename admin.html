@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>لوحة التحكم — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const UI = {
+        ar: {
+          pageTitle: 'لوحة تحكم الموقع الشخصي',
+          backToSite: 'عرض الموقع',
+          langSwitch: 'English',
+          themeDark: 'الوضع الداكن',
+          themeLight: 'الوضع الفاتح',
+          tabProfile: 'الملف الشخصي والروابط',
+          tabSections: 'الأقسام والعناصر',
+          tabPublish: 'النشر والحفظ',
+          localDraftBanner: 'التعديلات محفوظة محلياً في المتصفح وجاهزة للمعاينة. لنشرها على موقعك في GitHub استخدم تبويب "النشر والحفظ".',
+          publishedSyncedBanner: 'البيانات متطابقة مع النسخة المنشورة.',
+          discardDraft: 'تراجع عن المسودة',
+          publishNow: 'نشر على GitHub',
+          photoTitle: 'الصورة الشخصية',
+          uploadPhoto: 'رفع صورة من الجهاز',
+          removePhoto: 'حذف الصورة',
+          photoUrl: 'أو رابط الصورة (URL / مسار)',
+          photoUrlPh: 'https://... أو photo.jpg',
+          photoHint: 'يتم تصغير الصورة وضغطها تلقائياً عند الرفع لتعمل بسرعة داخل الموقع.',
+          personalInfo: 'المعلومات الشخصية والسيرة الذاتية',
+          name: 'الاسم الكامل',
+          title: 'المسمى الوظيفي / التخصص',
+          status: 'الحالة / شارة التوفر',
+          location: 'الموقع / المدينة',
+          bio: 'نبذة شخصية (Bio)',
+          email: 'البريد الإلكتروني',
+          phone: 'رقم الهاتف',
+          arPlaceholder: 'بالعربية',
+          enPlaceholder: 'In English',
+          linksTitle: 'روابط التواصل والحسابات',
+          addLink: 'إضافة رابط',
+          icon: 'الأيقونة',
+          linkLabel: 'اسم الرابط',
+          linkUrl: 'الرابط (URL)',
+          noLinks: 'لا توجد روابط بعد. أضف رابطاً جديداً.',
+          sectionsTitle: 'إدارة أقسام السيرة الذاتية',
+          sectionsHint: 'يمكنك إضافة أقسام جديدة، تعديل عناوينها، تغيير طريقة عرضها، إخفاؤها مؤقتاً، أو حذفها. وداخل كل قسم يمكنك إضافة وحذف وترتيب العناصر بحرية.',
+          addSection: 'إضافة قسم فارغ',
+          quickPresets: 'إضافة سريعة لقسم جاهز:',
+          sectionTitle: 'عنوان القسم',
+          layout: 'طريقة العرض',
+          layoutTimeline: 'خط زمني (Timeline)',
+          layoutGrid: 'شبكة بطاقات (Grid)',
+          layoutChips: 'بطاقات مهارات (Chips)',
+          layoutList: 'قائمة عمودية (List)',
+          visibleOnSite: 'ظاهر في الموقع',
+          hiddenOnSite: 'مخفي',
+          itemsCount: 'عناصر',
+          addItem: 'إضافة عنصر لهذا القسم',
+          noItems: 'لا توجد عناصر في هذا القسم بعد.',
+          itemTitle: 'العنوان',
+          itemSub: 'الجهة / التاريخ / العنوان الفرعي',
+          itemDesc: 'الوصف / التفاصيل',
+          itemTags: 'الوسوم / التقنيات (مفصولة بفاصلة ,)',
+          itemLinkLabel: 'نص رابط العنصر (اختياري)',
+          itemLinkUrl: 'رابط العنصر (اختياري)',
+          deleteSection: 'حذف القسم',
+          deleteItem: 'حذف العنصر',
+          confirmDeleteSection: 'هل أنت متأكد من حذف هذا القسم وجميع عناصره؟',
+          confirmDeleteItem: 'هل أنت متأكد من حذف هذا العنصر؟',
+          confirmReset: 'هل تريد استعادة البيانات الافتراضية؟ سيتم استبدال تعديلاتك الحالية.',
+          confirmDiscard: 'هل تريد حذف المسودة المحلية والعودة للبيانات المنشورة في data.json؟',
+          collapse: 'طي',
+          expand: 'توسيع',
+          moveUp: 'تحريك لأعلى',
+          moveDown: 'تحريك لأسفل',
+          ghTitle: 'النشر المباشر إلى GitHub',
+          ghDesc: 'يقوم هذا الخيار بتحديث ملف data.json مباشرة في مستودعك على GitHub ليظهر التعديل لجميع الزوار خلال ثوانٍ.',
+          ghOwner: 'اسم المستخدم (Owner)',
+          ghRepo: 'اسم المستودع (Repository)',
+          ghBranch: 'الفرع (Branch)',
+          ghPath: 'مسار الملف (File Path)',
+          ghToken: 'رمز الوصول الشخصي (GitHub PAT)',
+          ghRemember: 'حفظ الرمز في هذا المتصفح فقط (localStorage)',
+          ghTest: 'اختبار الاتصال',
+          ghPublishBtn: 'نشر التعديلات إلى GitHub الآن',
+          ghPublishing: 'جاري النشر...',
+          ghNeedToken: 'يرجى إدخال رمز GitHub PAT أولاً.',
+          ghPublishedOk: 'تم تحديث data.json على GitHub بنجاح!',
+          ghTestOk: 'تم الاتصال بالمستودع بنجاح! الصلاحيات جاهزة للنشر.',
+          ghGuideTitle: 'كيف تحصل على رمز GitHub PAT؟',
+          ghGuideSteps: [
+            'افتح GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens.',
+            'اضغط Generate new token واختر المستودع portfolio فقط.',
+            'من Repository permissions امنح صلاحية Read and write لخيار Contents.',
+            'انسخ الرمز والصقه هنا ثم اضغط نشر التعديلات.'
+          ],
+          backupTitle: 'التصدير والاستيراد اليدوي (data.json)',
+          backupDesc: 'يمكنك أيضاً تنزيل ملف data.json ورفعه يدوياً إلى GitHub، أو استيراد نسخة محفوظة سابقاً.',
+          downloadJson: 'تنزيل data.json',
+          importJson: 'استيراد data.json',
+          resetDefault: 'استعادة البيانات الافتراضية',
+          pinTitle: 'قفل الأدمين برمز PIN (اختياري)',
+          pinDesc: 'يضيف رمز حماية محلي عند فتح صفحة admin.html على هذا المتصفح.',
+          pinInput: 'أدخل رمز PIN جديد (4 أرقام أو أكثر)',
+          pinSave: 'تعيين / تحديث PIN',
+          pinClear: 'إزالة PIN',
+          pinActive: 'الحماية برمز PIN مفعّلة على هذا المتصفح.',
+          pinInactive: 'لا يوجد رمز PIN مفعّل حالياً.',
+          pinUnlockTitle: 'لوحة التحكم محمية',
+          pinUnlockDesc: 'أدخل رمز PIN لفتح لوحة تحكم الموقع الشخصي.',
+          pinUnlockBtn: 'فتح لوحة التحكم',
+          pinWrong: 'رمز PIN غير صحيح.',
+          pinTooShort: 'يرجى إدخال رمز من 4 أحرف/أرقام على الأقل.',
+          pinSavedMsg: 'تم حفظ رمز PIN بنجاح.',
+          pinClearedMsg: 'تمت إزالة رمز PIN.',
+          savedToast: 'تم الحفظ محلياً',
+          importedToast: 'تم استيراد البيانات بنجاح',
+          invalidJsonToast: 'ملف JSON غير صالح',
+          noSections: 'لا توجد أقسام بعد. أضف أول قسم من الأزرار أعلاه.'
+        },
+        en: {
+          pageTitle: 'Portfolio Admin Panel',
+          backToSite: 'View Site',
+          langSwitch: 'العربية',
+          themeDark: 'Dark mode',
+          themeLight: 'Light mode',
+          tabProfile: 'Profile & Links',
+          tabSections: 'Sections & Items',
+          tabPublish: 'Save & Publish',
+          localDraftBanner: 'Your edits are saved locally in this browser for preview. To publish them live on GitHub, use the "Save & Publish" tab.',
+          publishedSyncedBanner: 'Editor matches the published data.',
+          discardDraft: 'Discard Local Draft',
+          publishNow: 'Publish to GitHub',
+          photoTitle: 'Profile Photo',
+          uploadPhoto: 'Upload Photo',
+          removePhoto: 'Remove Photo',
+          photoUrl: 'Or Image URL / Path',
+          photoUrlPh: 'https://... or photo.jpg',
+          photoHint: 'Uploaded photos are automatically resized & compressed for fast loading.',
+          personalInfo: 'Personal & CV Information',
+          name: 'Full Name',
+          title: 'Headline / Role',
+          status: 'Availability / Status Badge',
+          location: 'Location',
+          bio: 'Bio / Summary',
+          email: 'Email',
+          phone: 'Phone',
+          arPlaceholder: 'بالعربية',
+          enPlaceholder: 'In English',
+          linksTitle: 'Contact & Social Links',
+          addLink: 'Add Link',
+          icon: 'Icon',
+          linkLabel: 'Label',
+          linkUrl: 'URL',
+          noLinks: 'No links yet. Add your first link.',
+          sectionsTitle: 'CV Sections & Items Manager',
+          sectionsHint: 'Add new sections, edit titles, change layout style, toggle visibility, or delete sections. Inside every section you can add, reorder, and delete items freely.',
+          addSection: 'Add Empty Section',
+          quickPresets: 'Quick add section preset:',
+          sectionTitle: 'Section Title',
+          layout: 'Display Layout',
+          layoutTimeline: 'Timeline',
+          layoutGrid: 'Card Grid',
+          layoutChips: 'Skill Cards',
+          layoutList: 'Vertical List',
+          visibleOnSite: 'Visible on site',
+          hiddenOnSite: 'Hidden',
+          itemsCount: 'items',
+          addItem: 'Add Item to Section',
+          noItems: 'No items in this section yet.',
+          itemTitle: 'Title',
+          itemSub: 'Subtitle / Date / Organization',
+          itemDesc: 'Description',
+          itemTags: 'Tags (comma-separated)',
+          itemLinkLabel: 'Item Link Label (optional)',
+          itemLinkUrl: 'Item Link URL (optional)',
+          deleteSection: 'Delete Section',
+          deleteItem: 'Delete Item',
+          confirmDeleteSection: 'Delete this section and all of its items?',
+          confirmDeleteItem: 'Delete this item?',
+          confirmReset: 'Reset everything to default template data?',
+          confirmDiscard: 'Discard local draft edits and reload published data.json?',
+          collapse: 'Collapse',
+          expand: 'Expand',
+          moveUp: 'Move Up',
+          moveDown: 'Move Down',
+          ghTitle: 'Direct Publish to GitHub',
+          ghDesc: 'Commits updated data.json directly to your GitHub repository so visitors see changes within seconds.',
+          ghOwner: 'GitHub Owner',
+          ghRepo: 'Repository Name',
+          ghBranch: 'Branch',
+          ghPath: 'File Path',
+          ghToken: 'GitHub Personal Access Token (PAT)',
+          ghRemember: 'Remember token in this browser (localStorage)',
+          ghTest: 'Test Connection',
+          ghPublishBtn: 'Publish Changes to GitHub',
+          ghPublishing: 'Publishing...',
+          ghNeedToken: 'Please enter a GitHub PAT token first.',
+          ghPublishedOk: 'Successfully committed data.json to GitHub!',
+          ghTestOk: 'Connected to repository! Ready to publish.',
+          ghGuideTitle: 'How to create a GitHub PAT?',
+          ghGuideSteps: [
+            'Go to GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens.',
+            'Click Generate new token and select only the portfolio repository.',
+            'Under Repository permissions, grant Read and write access to Contents.',
+            'Copy the token, paste it here, and click Publish.'
+          ],
+          backupTitle: 'Manual Export / Import (data.json)',
+          backupDesc: 'You can also download data.json and upload it manually to GitHub, or import an existing JSON backup.',
+          downloadJson: 'Download data.json',
+          importJson: 'Import data.json',
+          resetDefault: 'Reset to Defaults',
+          pinTitle: 'Optional Admin PIN Lock',
+          pinDesc: 'Adds a local browser PIN prompt before opening admin.html on this device.',
+          pinInput: 'New PIN (4+ characters)',
+          pinSave: 'Set / Update PIN',
+          pinClear: 'Remove PIN',
+          pinActive: 'PIN lock is enabled on this browser.',
+          pinInactive: 'No PIN lock is set.',
+          pinUnlockTitle: 'Admin Panel Locked',
+          pinUnlockDesc: 'Enter your PIN to access the portfolio admin dashboard.',
+          pinUnlockBtn: 'Unlock',
+          pinWrong: 'Incorrect PIN.',
+          pinTooShort: 'Please enter at least 4 characters.',
+          pinSavedMsg: 'PIN saved.',
+          pinClearedMsg: 'PIN removed.',
+          savedToast: 'Saved locally',
+          importedToast: 'Imported data.json',
+          invalidJsonToast: 'Invalid JSON file',
+          noSections: 'No sections yet. Add one using the buttons above.'
+        }
+      };
+
+      const PRESETS = [
+        { ar: 'التعليم', en: 'Education', layout: 'timeline' },
+        { ar: 'الخبرات', en: 'Experience', layout: 'timeline' },
+        { ar: 'المشاريع', en: 'Projects', layout: 'grid' },
+        { ar: 'المهارات', en: 'Skills', layout: 'chips' },
+        { ar: 'الشهادات والدورات', en: 'Certifications', layout: 'grid' },
+        { ar: 'الأبحاث والمنشورات', en: 'Publications', layout: 'list' },
+        { ar: 'الجوائز والتكريمات', en: 'Awards & Honors', layout: 'list' },
+        { ar: 'العمل التطوعي', en: 'Volunteering', layout: 'timeline' }
+      ];
+
+      const LINK_ICONS = ['email', 'github', 'linkedin', 'website', 'scholar', 'twitter', 'phone', 'cv', 'other'];
+
+      function loadGhConfig() {
+        const defaults = {
+          owner: 'Amir116-bot',
+          repo: 'portfolio',
+          branch: 'main',
+          path: 'data.json',
+          token: '',
+          rememberToken: true
+        };
+        try {
+          const raw = localStorage.getItem(PF.GH_CFG_KEY);
+          if (raw) return Object.assign(defaults, JSON.parse(raw));
+        } catch (e) {}
+        return defaults;
+      }
+
+      function saveGhConfig(cfg) {
+        try {
+          const toStore = Object.assign({}, cfg);
+          if (!cfg.rememberToken) toStore.token = '';
+          localStorage.setItem(PF.GH_CFG_KEY, JSON.stringify(toStore));
+        } catch (e) {}
+      }
+
+      async function sha256Hex(str) {
+        const buf = new TextEncoder().encode(str);
+        if (crypto && crypto.subtle) {
+          const hash = await crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      function getStoredPinHash() {
+        try {
+          return localStorage.getItem(PF.PIN_KEY) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      const state = {
+        lang: PF.applyLang(PF.getLang()),
+        theme: PF.applyTheme(PF.getTheme()),
+        tab: 'sections',
+        data: PF.normalizeData(PF.DEFAULT_DATA),
+        published: PF.normalizeData(PF.DEFAULT_DATA),
+        hasLocalOverride: false,
+        collapsedSections: {},
+        gh: loadGhConfig(),
+        ghStatus: null,
+        ghBusy: false,
+        pinHash: getStoredPinHash(),
+        unlocked: !getStoredPinHash(),
+        pinError: '',
+        toast: '',
+        toastTimer: null
+      };
+
+      function showToast(msg) {
+        state.toast = msg;
+        clearTimeout(state.toastTimer);
+        renderToastOnly();
+        state.toastTimer = setTimeout(function () {
+          state.toast = '';
+          renderToastOnly();
+        }, 2800);
+      }
+
+      function renderToastOnly() {
+        const existing = document.getElementById('admin-toast');
+        if (existing) existing.remove();
+        if (state.toast) {
+          const node = PF.el('div', { id: 'admin-toast', class: 'toast' }, state.toast);
+          document.body.appendChild(node);
+        }
+      }
+
+      function persistDraft() {
+        PF.saveLocalData(state.data);
+        state.hasLocalOverride = true;
+      }
+
+      function touch(rerender) {
+        persistDraft();
+        if (rerender) render();
+      }
+
+      function moveItem(arr, index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= arr.length) return;
+        const tmp = arr[index];
+        arr[index] = arr[target];
+        arr[target] = tmp;
+        touch(true);
+      }
+
+      function biField(labelText, obj, multiline) {
+        const t = UI[state.lang];
+        const el = PF.el;
+        const makeInput = (l) => {
+          const tag = multiline ? 'textarea' : 'input';
+          const ctrl = el(tag, {
+            class: multiline ? 'textarea' : 'input',
+            dir: l === 'ar' ? 'rtl' : 'ltr',
+            placeholder: l === 'ar' ? t.arPlaceholder : t.enPlaceholder,
+            rows: multiline ? 3 : null,
+            value: obj[l] || '',
+            oninput: function (e) {
+              obj[l] = e.target.value;
+              persistDraft();
+            }
+          });
+          ctrl.value = obj[l] || '';
+          return ctrl;
+        };
+
+        return el('div', { class: 'field' },
+          el('label', { class: 'field-label' }, labelText),
+          el('div', { class: 'bi-grid' }, makeInput('ar'), makeInput('en'))
+        );
+      }
+
+      function simpleField(labelText, value, onChange, opts) {
+        const el = PF.el;
+        const o = opts || {};
+        const ctrl = el('input', {
+          class: 'input',
+          type: o.type || 'text',
+          dir: o.dir || 'ltr',
+          placeholder: o.placeholder || '',
+          value: value || '',
+          oninput: function (e) {
+            onChange(e.target.value);
+          }
+        });
+        ctrl.value = value || '';
+        return el('div', { class: 'field' },
+          el('label', { class: 'field-label' }, labelText),
+          ctrl
+        );
+      }
+
+      function handlePhotoUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 512;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.data.profile.photo = canvas.toDataURL('image/jpeg', 0.85);
+            touch(true);
+            showToast(UI[state.lang].savedToast);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      async function ghRequest(url, options) {
+        const cfg = state.gh;
+        const headers = Object.assign({
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + cfg.token.trim()
+        }, (options && options.headers) || {});
+        const res = await fetch(url, Object.assign({}, options, { headers }));
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body.message || ('HTTP ' + res.status));
+        }
+        return body;
+      }
+
+      async function testGithubConnection() {
+        const t = UI[state.lang];
+        const cfg = state.gh;
+        if (!cfg.token.trim()) {
+          state.ghStatus = { type: 'danger', text: t.ghNeedToken };
+          render();
+          return;
+        }
+        saveGhConfig(cfg);
+        state.ghBusy = true;
+        state.ghStatus = null;
+        render();
+        try {
+          const apiUrl = 'https://api.github.com/repos/' +
+            encodeURIComponent(cfg.owner.trim()) + '/' +
+            encodeURIComponent(cfg.repo.trim());
+          await ghRequest(apiUrl);
+          state.ghStatus = { type: 'success', text: t.ghTestOk };
+        } catch (err) {
+          state.ghStatus = { type: 'danger', text: err.message };
+        } finally {
+          state.ghBusy = false;
+          render();
+        }
+      }
+
+      async function publishToGithub() {
+        const t = UI[state.lang];
+        const cfg = state.gh;
+        if (!cfg.token.trim()) {
+          state.tab = 'publish';
+          state.ghStatus = { type: 'danger', text: t.ghNeedToken };
+          render();
+          return;
+        }
+        saveGhConfig(cfg);
+        state.ghBusy = true;
+        state.ghStatus = null;
+        render();
+
+        try {
+          const owner = encodeURIComponent(cfg.owner.trim());
+          const repo = encodeURIComponent(cfg.repo.trim());
+          const branch = (cfg.branch || 'main').trim();
+          const path = (cfg.path || 'data.json').trim().replace(/^\/+/, '');
+          const contentsUrl = 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path;
+
+          let sha;
+          try {
+            const existing = await ghRequest(contentsUrl + '?ref=' + encodeURIComponent(branch));
+            sha = existing.sha;
+          } catch (e) {
+            sha = undefined;
+          }
+
+          const clean = PF.normalizeData(state.data);
+          const jsonText = JSON.stringify(clean, null, 2) + '\n';
+          const payload = {
+            message: 'Update portfolio CV data via Admin panel',
+            content: utf8ToBase64(jsonText),
+            branch: branch
+          };
+          if (sha) payload.sha = sha;
+
+          await ghRequest(contentsUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          PF.clearLocalData();
+          state.published = PF.clone(clean);
+          state.data = clean;
+          state.hasLocalOverride = false;
+          state.ghStatus = { type: 'success', text: t.ghPublishedOk };
+          showToast(t.ghPublishedOk);
+        } catch (err) {
+          state.ghStatus = { type: 'danger', text: err.message };
+        } finally {
+          state.ghBusy = false;
+          render();
+        }
+      }
+
+      function downloadJsonFile() {
+        const clean = PF.normalizeData(state.data);
+        const blob = new Blob([JSON.stringify(clean, null, 2) + '\n'], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'data.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function importJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state.data = PF.normalizeData(parsed);
+            touch(true);
+            showToast(UI[state.lang].importedToast);
+          } catch (e) {
+            showToast(UI[state.lang].invalidJsonToast);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function renderProfileTab() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        const d = state.data;
+        const p = d.profile;
+        const photoSrc = PF.safeImage(p.photo);
+
+        const fileInput = el('input', {
+          type: 'file',
+          accept: 'image/*',
+          class: 'hidden',
+          onchange: function (e) {
+            handlePhotoUpload(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        const photoPanel = el('section', { class: 'panel' },
+          el('div', { class: 'panel-head' },
+            el('h2', { class: 'panel-title' }, t.photoTitle)
+          ),
+          el('div', { class: 'photo-editor' },
+            photoSrc
+              ? el('img', { class: 'photo-preview', src: photoSrc, alt: 'Preview' })
+              : el('div', { class: 'photo-preview', style: 'display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;color:var(--accent)' }, 'CV'),
+            el('div', { style: 'flex:1;min-width:220px' },
+              fileInput,
+              el('div', { class: 'row', style: 'margin-bottom:10px' },
+                el('button', {
+                  type: 'button',
+                  class: 'btn btn-primary btn-sm',
+                  onclick: function () { fileInput.click(); }
+                }, PF.svgIcon('upload', 15), t.uploadPhoto),
+                p.photo && el('button', {
+                  type: 'button',
+                  class: 'btn btn-danger btn-sm',
+                  onclick: function () {
+                    p.photo = '';
+                    touch(true);
+                  }
+                }, PF.svgIcon('trash', 15), t.removePhoto)
+              ),
+              simpleField(t.photoUrl, p.photo.startsWith('data:') ? '' : p.photo, function (val) {
+                p.photo = val.trim();
+                persistDraft();
+              }, { placeholder: t.photoUrlPh }),
+              el('div', { class: 'muted' }, t.photoHint)
+            )
+          ),
+          el('h3', { class: 'panel-title', style: 'margin-bottom:14px;font-size:16px' }, t.personalInfo),
+          biField(t.name, p.name, false),
+          biField(t.title, p.title, false),
+          biField(t.status, p.status, false),
+          biField(t.location, p.location, false),
+          biField(t.bio, p.bio, true),
+          el('div', { class: 'bi-grid' },
+            simpleField(t.email, p.email, function (v) { p.email = v.trim(); persistDraft(); }, { placeholder: 'name@example.com' }),
+            simpleField(t.phone, p.phone, function (v) { p.phone = v; persistDraft(); }, { placeholder: '+213 ...' })
+          )
+        );
+
+        const linksPanel = el('section', { class: 'panel' },
+          el('div', { class: 'panel-head' },
+            el('h2', { class: 'panel-title' }, t.linksTitle),
+            el('button', {
+              type: 'button',
+              class: 'btn btn-primary btn-sm',
+              onclick: function () {
+                d.links.push({
+                  id: PF.uid('lnk'),
+                  icon: 'website',
+                  label: { ar: '', en: '' },
+                  url: 'https://'
+                });
+                touch(true);
+              }
+            }, PF.svgIcon('plus', 15), t.addLink)
+          ),
+          d.links.length === 0
+            ? el('p', { class: 'muted' }, t.noLinks)
+            : d.links.map((lnk, idx) => {
+                const selectIcon = el('select', {
+                  class: 'select',
+                  onchange: function (e) {
+                    lnk.icon = e.target.value;
+                    touch(true);
+                  }
+                }, LINK_ICONS.map((ic) => {
+                  const opt = el('option', { value: ic }, ic);
+                  if (lnk.icon === ic) opt.selected = true;
+                  return opt;
+                }));
+
+                return el('div', { class: 'item-editor' },
+                  el('div', { class: 'row-between', style: 'margin-bottom:10px' },
+                    el('div', { class: 'row' },
+                      PF.svgIcon(lnk.icon || 'other', 18),
+                      el('strong', {}, PF.tx(lnk.label, state.lang) || ('#' + (idx + 1)))
+                    ),
+                    el('div', { class: 'row' },
+                      el('button', { type: 'button', class: 'btn btn-sm btn-icon', title: t.moveUp, onclick: () => moveItem(d.links, idx, -1) }, PF.svgIcon('up', 14)),
+                      el('button', { type: 'button', class: 'btn btn-sm btn-icon', title: t.moveDown, onclick: () => moveItem(d.links, idx, 1) }, PF.svgIcon('down', 14)),
+                      el('button', {
+                        type: 'button',
+                        class: 'btn btn-sm btn-danger',
+                        onclick: function () {
+                          d.links.splice(idx, 1);
+                          touch(true);
+                        }
+                      }, PF.svgIcon('trash', 14))
+                    )
+                  ),
+                  el('div', { class: 'field' },
+                    el('label', { class: 'field-label' }, t.icon),
+                    selectIcon
+                  ),
+                  biField(t.linkLabel, lnk.label, false),
+                  simpleField(t.linkUrl, lnk.url, function (v) { lnk.url = v.trim(); persistDraft(); }, { placeholder: 'https://...' })
+                );
+              })
+        );
+
+        return [photoPanel, linksPanel];
+      }
+
+      function addSectionWith(preset) {
+        const id = PF.uid('sec');
+        state.data.sections.push({
+          id: id,
+          layout: (preset && preset.layout) || 'timeline',
+          visible: true,
+          title: {
+            ar: (preset && preset.ar) || '',
+            en: (preset && preset.en) || ''
+          },
+          items: []
+        });
+        state.collapsedSections[id] = false;
+        touch(true);
+      }
+
+      function renderSectionsTab() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        const sections = state.data.sections;
+
+        const headerPanel = el('section', { class: 'panel' },
+          el('div', { class: 'panel-head' },
+            el('h2', { class: 'panel-title' }, t.sectionsTitle),
+            el('button', {
+              type: 'button',
+              class: 'btn btn-primary btn-sm',
+              onclick: function () { addSectionWith(null); }
+            }, PF.svgIcon('plus', 15), t.addSection)
+          ),
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.sectionsHint),
+          el('div', { class: 'field-label', style: 'margin-bottom:8px' }, t.quickPresets),
+          el('div', { class: 'preset-row' },
+            PRESETS.map((pr) =>
+              el('button', {
+                type: 'button',
+                class: 'btn btn-sm',
+                onclick: function () { addSectionWith(pr); }
+              }, PF.svgIcon('plus', 13), pr[state.lang])
+            )
+          )
+        );
+
+        const listNodes = sections.length === 0
+          ? el('div', { class: 'panel muted' }, t.noSections)
+          : sections.map((sec, sIdx) => {
+              const isCollapsed = Boolean(state.collapsedSections[sec.id]);
+              const secTitlePreview = PF.tx(sec.title, state.lang) || ('#' + (sIdx + 1));
+
+              const layoutSelect = el('select', {
+                class: 'select',
+                onchange: function (e) {
+                  sec.layout = e.target.value;
+                  touch(true);
+                }
+              }, [
+                ['timeline', t.layoutTimeline],
+                ['grid', t.layoutGrid],
+                ['chips', t.layoutChips],
+                ['list', t.layoutList]
+              ].map(([val, label]) => {
+                const opt = el('option', { value: val }, label);
+                if (sec.layout === val) opt.selected = true;
+                return opt;
+              }));
+
+              return el('section', { class: 'panel' },
+                el('div', { class: 'row-between' },
+                  el('div', { class: 'row' },
+                    el('button', {
+                      type: 'button',
+                      class: 'btn btn-sm btn-ghost',
+                      onclick: function () {
+                        state.collapsedSections[sec.id] = !isCollapsed;
+                        render();
+                      }
+                    }, PF.svgIcon(isCollapsed ? 'down' : 'up', 15), secTitlePreview),
+                    el('span', { class: 'badge-pill' }, sec.items.length + ' ' + t.itemsCount),
+                    el('span', { class: 'badge-pill' + (sec.visible !== false ? ' active' : '') },
+                      sec.visible !== false ? t.visibleOnSite : t.hiddenOnSite
+                    )
+                  ),
+                  el('div', { class: 'row' },
+                    el('button', {
+                      type: 'button',
+                      class: 'btn btn-sm btn-icon',
+                      title: sec.visible !== false ? t.hiddenOnSite : t.visibleOnSite,
+                      onclick: function () {
+                        sec.visible = sec.visible === false;
+                        touch(true);
+                      }
+                    }, PF.svgIcon(sec.visible !== false ? 'eye' : 'eyeOff', 15)),
+                    el('button', { type: 'button', class: 'btn btn-sm btn-icon', title: t.moveUp, onclick: () => moveItem(sections, sIdx, -1) }, PF.svgIcon('up', 15)),
+                    el('button', { type: 'button', class: 'btn btn-sm btn-icon', title: t.moveDown, onclick: () => moveItem(sections, sIdx, 1) }, PF.svgIcon('down', 15)),
+                    el('button', {
+                      type: 'button',
+                      class: 'btn btn-sm btn-danger',
+                      onclick: function () {
+                        if (confirm(t.confirmDeleteSection)) {
+                          sections.splice(sIdx, 1);
+                          touch(true);
+                        }
+                      }
+                    }, PF.svgIcon('trash', 14), t.deleteSection)
+                  )
+                ),
+                !isCollapsed && el('div', { class: 'section-editor-body' },
+                  biField(t.sectionTitle, sec.title, false),
+                  el('div', { class: 'field' },
+                    el('label', { class: 'field-label' }, t.layout),
+                    layoutSelect
+                  ),
+                  el('div', { class: 'divider' }),
+                  sec.items.length === 0
+                    ? el('p', { class: 'muted' }, t.noItems)
+                    : sec.items.map((item, iIdx) => {
+                        const tagsStr = Array.isArray(item.tags) ? item.tags.join(', ') : '';
+                        return el('div', { class: 'item-editor' },
+                          el('div', { class: 'row-between', style: 'margin-bottom:10px' },
+                            el('strong', {}, '#' + (iIdx + 1) + ' · ' + (PF.tx(item.title, state.lang) || '...')),
+                            el('div', { class: 'row' },
+                              el('button', { type: 'button', class: 'btn btn-sm btn-icon', title: t.moveUp, onclick: () => moveItem(sec.items, iIdx, -1) }, PF.svgIcon('up', 14)),
+                              el('button', { type: 'button', class: 'btn btn-sm btn-icon', title: t.moveDown, onclick: () => moveItem(sec.items, iIdx, 1) }, PF.svgIcon('down', 14)),
+                              el('button', {
+                                type: 'button',
+                                class: 'btn btn-sm btn-danger',
+                                onclick: function () {
+                                  if (confirm(t.confirmDeleteItem)) {
+                                    sec.items.splice(iIdx, 1);
+                                    touch(true);
+                                  }
+                                }
+                              }, PF.svgIcon('trash', 14), t.deleteItem)
+                            )
+                          ),
+                          biField(t.itemTitle, item.title, false),
+                          biField(t.itemSub, item.sub, false),
+                          biField(t.itemDesc, item.desc, true),
+                          simpleField(t.itemTags, tagsStr, function (v) {
+                            item.tags = v.split(',').map((s) => s.trim()).filter(Boolean);
+                            persistDraft();
+                          }, { dir: 'auto', placeholder: 'Python, JavaScript, React' }),
+                          biField(t.itemLinkLabel, item.linkLabel, false),
+                          simpleField(t.itemLinkUrl, item.linkUrl, function (v) {
+                            item.linkUrl = v.trim();
+                            persistDraft();
+                          }, { placeholder: 'https://...' })
+                        );
+                      }),
+                  el('button', {
+                    type: 'button',
+                    class: 'btn btn-primary btn-sm',
+                    onclick: function () {
+                      sec.items.push({
+                        id: PF.uid('item'),
+                        title: { ar: '', en: '' },
+                        sub: { ar: '', en: '' },
+                        desc: { ar: '', en: '' },
+                        tags: [],
+                        linkLabel: { ar: '', en: '' },
+                        linkUrl: ''
+                      });
+                      touch(true);
+                    }
+                  }, PF.svgIcon('plus', 15), t.addItem)
+                )
+              );
+            });
+
+        return [headerPanel, listNodes];
+      }
+
+      function renderPublishTab() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        const cfg = state.gh;
+
+        const importInput = el('input', {
+          type: 'file',
+          accept: 'application/json,.json',
+          class: 'hidden',
+          onchange: function (e) {
+            importJsonFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        let newPinValue = '';
+        const pinInput = el('input', {
+          type: 'password',
+          class: 'input',
+          dir: 'ltr',
+          placeholder: t.pinInput,
+          oninput: function (e) { newPinValue = e.target.value; }
+        });
+
+        const ghPanel = el('section', { class: 'panel' },
+          el('div', { class: 'panel-head' },
+            el('h2', { class: 'panel-title' }, t.ghTitle)
+          ),
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.ghDesc),
+          state.ghStatus && el('div', { class: 'admin-alert ' + state.ghStatus.type }, state.ghStatus.text),
+          el('div', { class: 'bi-grid' },
+            simpleField(t.ghOwner, cfg.owner, (v) => { cfg.owner = v; saveGhConfig(cfg); }),
+            simpleField(t.ghRepo, cfg.repo, (v) => { cfg.repo = v; saveGhConfig(cfg); })
+          ),
+          el('div', { class: 'bi-grid' },
+            simpleField(t.ghBranch, cfg.branch, (v) => { cfg.branch = v; saveGhConfig(cfg); }),
+            simpleField(t.ghPath, cfg.path, (v) => { cfg.path = v; saveGhConfig(cfg); })
+          ),
+          simpleField(t.ghToken, cfg.token, (v) => { cfg.token = v; saveGhConfig(cfg); }, {
+            type: 'password',
+            placeholder: 'github_pat_... / ghp_...'
+          }),
+          el('label', { class: 'row', style: 'margin-bottom:16px;font-size:13.5px;cursor:pointer' },
+            el('input', {
+              type: 'checkbox',
+              checked: cfg.rememberToken,
+              onchange: function (e) {
+                cfg.rememberToken = e.target.checked;
+                saveGhConfig(cfg);
+              }
+            }),
+            el('span', {}, t.ghRemember)
+          ),
+          el('div', { class: 'row', style: 'margin-bottom:16px' },
+            el('button', {
+              type: 'button',
+              class: 'btn btn-primary',
+              disabled: state.ghBusy,
+              onclick: publishToGithub
+            }, PF.svgIcon('upload', 16), state.ghBusy ? t.ghPublishing : t.ghPublishBtn),
+            el('button', {
+              type: 'button',
+              class: 'btn',
+              disabled: state.ghBusy,
+              onclick: testGithubConnection
+            }, PF.svgIcon('check', 16), t.ghTest)
+          ),
+          el('details', { class: 'admin-alert', style: 'margin-bottom:0' },
+            el('summary', { style: 'cursor:pointer;font-weight:700' }, t.ghGuideTitle),
+            el('ol', { style: 'margin:8px 0 0;padding-inline-start:20px' },
+              t.ghGuideSteps.map((step) => el('li', {}, step))
+            )
+          )
+        );
+
+        const backupPanel = el('section', { class: 'panel' },
+          el('div', { class: 'panel-head' },
+            el('h2', { class: 'panel-title' }, t.backupTitle)
+          ),
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.backupDesc),
+          importInput,
+          el('div', { class: 'row' },
+            el('button', {
+              type: 'button',
+              class: 'btn btn-primary btn-sm',
+              onclick: downloadJsonFile
+            }, PF.svgIcon('download', 15), t.downloadJson),
+            el('button', {
+              type: 'button',
+              class: 'btn btn-sm',
+              onclick: function () { importInput.click(); }
+            }, PF.svgIcon('upload', 15), t.importJson),
+            state.hasLocalOverride && el('button', {
+              type: 'button',
+              class: 'btn btn-sm',
+              onclick: function () {
+                if (confirm(t.confirmDiscard)) {
+                  PF.clearLocalData();
+                  state.data = PF.clone(state.published);
+                  state.hasLocalOverride = false;
+                  render();
+                }
+              }
+            }, t.discardDraft),
+            el('button', {
+              type: 'button',
+              class: 'btn btn-sm btn-danger',
+              onclick: function () {
+                if (confirm(t.confirmReset)) {
+                  state.data = PF.normalizeData(PF.clone(PF.DEFAULT_DATA));
+                  touch(true);
+                }
+              }
+            }, PF.svgIcon('trash', 14), t.resetDefault)
+          )
+        );
+
+        const pinPanel = el('section', { class: 'panel' },
+          el('div', { class: 'panel-head' },
+            el('h2', { class: 'panel-title' }, t.pinTitle)
+          ),
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.pinDesc),
+          el('div', { class: 'admin-alert' }, state.pinHash ? t.pinActive : t.pinInactive),
+          el('div', { class: 'field' }, pinInput),
+          el('div', { class: 'row' },
+            el('button', {
+              type: 'button',
+              class: 'btn btn-sm btn-primary',
+              onclick: async function () {
+                const raw = newPinValue.trim();
+                if (raw.length < 4) {
+                  showToast(t.pinTooShort);
+                  return;
+                }
+                const hash = await sha256Hex(raw);
+                localStorage.setItem(PF.PIN_KEY, hash);
+                state.pinHash = hash;
+                showToast(t.pinSavedMsg);
+                render();
+              }
+            }, PF.svgIcon('lock', 14), t.pinSave),
+            state.pinHash && el('button', {
+              type: 'button',
+              class: 'btn btn-sm btn-danger',
+              onclick: function () {
+                localStorage.removeItem(PF.PIN_KEY);
+                state.pinHash = '';
+                showToast(t.pinClearedMsg);
+                render();
+              }
+            }, t.pinClear)
+          )
+        );
+
+        return [ghPanel, backupPanel, pinPanel];
+      }
+
+      function renderLockScreen() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        let attempt = '';
+
+        const input = el('input', {
+          type: 'password',
+          class: 'input',
+          dir: 'ltr',
+          placeholder: 'PIN',
+          oninput: function (e) { attempt = e.target.value; }
+        });
+
+        const form = el('form', {
+          class: 'panel pin-card',
+          onsubmit: async function (e) {
+            e.preventDefault();
+            const hash = await sha256Hex(attempt.trim());
+            if (hash === state.pinHash) {
+              state.unlocked = true;
+              state.pinError = '';
+              render();
+            } else {
+              state.pinError = t.pinWrong;
+              render();
+            }
+          }
+        },
+          el('div', { style: 'margin-bottom:12px;color:var(--accent)' }, PF.svgIcon('lock', 36)),
+          el('h1', { class: 'panel-title', style: 'margin-bottom:8px' }, t.pinUnlockTitle),
+          el('p', { class: 'muted', style: 'margin-top:0' }, t.pinUnlockDesc),
+          state.pinError && el('div', { class: 'admin-alert danger' }, state.pinError),
+          el('div', { class: 'field' }, input),
+          el('div', { class: 'row', style: 'justify-content:center' },
+            el('button', { type: 'submit', class: 'btn btn-primary' }, t.pinUnlockBtn),
+            el('a', { href: 'index.html', class: 'btn' }, t.backToSite)
+          )
+        );
+
+        return el('main', { class: 'admin-wrap' }, form);
+      }
+
+      function render() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        document.title = t.pageTitle;
+
+        const topbar = el('header', { class: 'topbar' },
+          el('div', { class: 'topbar-inner' },
+            el('div', { class: 'brand' },
+              el('span', { class: 'brand-dot' }),
+              el('span', {}, t.pageTitle)
+            ),
+            el('div', { class: 'toolbar-actions' },
+              el('a', { class: 'btn btn-sm', href: 'index.html' },
+                PF.svgIcon('arrowBack', 15), t.backToSite
+              ),
+              el('button', {
+                type: 'button',
+                class: 'btn btn-sm',
+                onclick: function () {
+                  state.lang = PF.applyLang(state.lang === 'ar' ? 'en' : 'ar');
+                  render();
+                }
+              }, PF.svgIcon('globe', 15), t.langSwitch),
+              el('button', {
+                type: 'button',
+                class: 'btn btn-sm btn-icon',
+                title: state.theme === 'dark' ? t.themeLight : t.themeDark,
+                onclick: function () {
+                  state.theme = PF.applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                  render();
+                }
+              }, PF.svgIcon(state.theme === 'dark' ? 'sun' : 'moon', 15))
+            )
+          )
+        );
+
+        if (!state.unlocked) {
+          document.getElementById('root').replaceChildren(topbar, renderLockScreen());
+          renderToastOnly();
+          return;
+        }
+
+        const banner = state.hasLocalOverride
+          ? el('div', { class: 'admin-banner unsaved' },
+              el('span', {}, t.localDraftBanner),
+              el('div', { class: 'row' },
+                el('a', { class: 'btn btn-sm', href: 'index.html' }, t.backToSite),
+                el('button', {
+                  type: 'button',
+                  class: 'btn btn-sm btn-primary',
+                  onclick: function () {
+                    state.tab = 'publish';
+                    render();
+                  }
+                }, PF.svgIcon('upload', 14), t.publishNow)
+              )
+            )
+          : el('div', { class: 'admin-banner' },
+              el('span', { class: 'muted' }, t.publishedSyncedBanner),
+              el('a', { class: 'btn btn-sm', href: 'index.html' }, t.backToSite)
+            );
+
+        const tabs = el('div', { class: 'tabs' },
+          [
+            ['sections', t.tabSections],
+            ['profile', t.tabProfile],
+            ['publish', t.tabPublish]
+          ].map(([key, label]) =>
+            el('button', {
+              type: 'button',
+              class: 'tab-btn' + (state.tab === key ? ' active' : ''),
+              onclick: function () {
+                state.tab = key;
+                render();
+              }
+            }, label)
+          )
+        );
+
+        let bodyContent;
+        if (state.tab === 'profile') bodyContent = renderProfileTab();
+        else if (state.tab === 'publish') bodyContent = renderPublishTab();
+        else bodyContent = renderSectionsTab();
+
+        document.getElementById('root').replaceChildren(
+          topbar,
+          el('main', { class: 'admin-wrap' }, banner, tabs, bodyContent)
+        );
+        renderToastOnly();
+      }
+
+      render();
+      PF.loadPortfolioState().then(function (loaded) {
+        state.data = loaded.data;
+        state.published = loaded.published;
+        state.hasLocalOverride = loaded.hasLocalOverride;
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

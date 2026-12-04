@@ -1,37 +1,254 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>Portfolio</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head><body><div id="app"></div>
-<script id="state" type="application/json">{"profile":{"photo":"","name":{"ar":"اسمك هنا","en":"Your Name"},"title":{"ar":"طالب ماجستير في علوم الحاسوب – الأنظمة الموزعة","en":"Master’s Student in Computer Science – Distributed Systems"},"bio":{"ar":"طالب جزائري مهتم بالأنظمة الموزعة، أبحث عن فرصة دكتوراه ممولة في أوروبا.","en":"Algerian student interested in distributed systems, seeking a funded PhD position in Europe."}},"links":[{"label":"Email","url":"mailto:you@example.com"},{"label":"GitHub","url":"https://github.com/"},{"label":"LinkedIn","url":"https://www.linkedin.com/"}],"sections":[{"title":{"ar":"التعليم","en":"Education"},"items":[{"title":{"ar":"ماجستير في علوم الحاسوب","en":"Master’s in Computer Science"},"sub":{"ar":"الجامعة · 2025 – الآن","en":"University · 2025 – Present"},"desc":{"ar":"تخصص الأنظمة الموزعة.","en":"Specialization in distributed systems."}}]},{"title":{"ar":"المشاريع","en":"Projects"},"items":[{"title":{"ar":"مشروع التخرج","en":"Graduation Project"},"sub":{"ar":"2026","en":"2026"},"desc":{"ar":"وصف قصير للمشروع.","en":"Short project description."}}]},{"title":{"ar":"المهارات واللغات","en":"Skills & Languages"},"items":[{"title":{"ar":"اللغات","en":"Languages"},"sub":{"ar":"","en":""},"desc":{"ar":"العربية، الفرنسية، الإنجليزية","en":"Arabic, French, English"}}]}]}</script>
-<script id="main">
-/* ===== Portfolio (public view) ===== */
-const $=s=>document.querySelector(s);
-const PF=window.PF={S:JSON.parse($('#state').textContent),lang:'ar'};
-try{const l=localStorage.getItem('pf-lang');if(l==='ar'||l==='en')PF.lang=l}catch(e){}
-PF.tx=o=>(o&&(o[PF.lang]||o[PF.lang==='ar'?'en':'ar']))||'';
-PF.h=function(tag,a,...c){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v!=null&&v!==false)e.setAttribute(k,v)}
- c.flat(9).forEach(x=>{if(x==null||x===false)return;e.append(x.nodeType?x:document.createTextNode(x))});return e};
-PF.safe=u=>/^(https?:|mailto:)/i.test(u||'')?u:'#';
-PF.setLang=l=>{PF.lang=l;try{localStorage.setItem('pf-lang',l)}catch(e){}PF.render()};
-function viewer(d){const h=PF.h,tx=PF.tx,p=d.profile;
- return h('div',{},h('div',{class:'hero'},
-  p.photo&&h('img',{class:'ph',src:p.photo,alt:''}),
-  h('h1',{},tx(p.name)),h('div',{class:'job'},tx(p.title)),h('div',{class:'bio'},tx(p.bio)),
-  h('div',{class:'links'},d.links.map(l=>h('a',{href:PF.safe(l.url),target:'_blank',rel:'noopener'},l.label)))),
-  d.sections.map(s=>h('section',{},h('h2',{},tx(s.title)),s.items.map(i=>h('div',{class:'item'},h('b',{},tx(i.title)),tx(i.sub)&&h('div',{class:'sub'},tx(i.sub)),tx(i.desc)&&h('div',{class:'desc'},tx(i.desc)))))));
-}
-PF.render=function(){const h=PF.h,L=PF.lang,A=window.PFAdmin,ed=A&&A.editing;
- document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
- const d=ed?A.draft:PF.S;document.title=d.profile.name.en||d.profile.name.ar||'Portfolio';
- $('#app').replaceChildren(h('div',{class:'wrap'},
-  h('div',{class:'bar'},h('button',{onclick:()=>PF.setLang(L==='ar'?'en':'ar')},L==='ar'?'English':'العربية'),A&&A.bar()),
-  ed?A.editor():viewer(PF.S),
-  A&&A.busy&&h('p',{class:'msg'},A.busy)));
-};
-PF.render();
-</script>
-<script src="admin.js"></script>
-</body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Portfolio & CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      if (location.hash === '#admin') {
+        location.replace('admin.html');
+        return;
+      }
+
+      window.addEventListener('hashchange', function () {
+        if (location.hash === '#admin') {
+          location.href = 'admin.html';
+        }
+      });
+
+      const UI = {
+        ar: {
+          langSwitch: 'English',
+          print: 'طباعة / PDF',
+          admin: 'لوحة التحكم',
+          themeDark: 'الوضع الداكن',
+          themeLight: 'الوضع الفاتح',
+          noSections: 'لا توجد أقسام معروضة حالياً. يمكنك إضافتها من لوحة التحكم.',
+          localPreviewNote: 'معاينة التعديلات المحلية (غير منشورة بعد على GitHub)',
+          openAdmin: 'فتح الأدمين',
+          rights: 'جميع الحقوق محفوظة'
+        },
+        en: {
+          langSwitch: 'العربية',
+          print: 'Print / PDF',
+          admin: 'Admin',
+          themeDark: 'Dark mode',
+          themeLight: 'Light mode',
+          noSections: 'No visible sections yet. Add or show sections from the Admin panel.',
+          localPreviewNote: 'Showing local browser edits (not yet published to GitHub)',
+          openAdmin: 'Open Admin',
+          rights: 'All rights reserved'
+        }
+      };
+
+      const state = {
+        lang: PF.applyLang(PF.getLang()),
+        theme: PF.applyTheme(PF.getTheme()),
+        data: PF.normalizeData(PF.DEFAULT_DATA),
+        hasLocalOverride: false
+      };
+
+      function initials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return 'CV';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function render() {
+        const el = PF.el;
+        const t = UI[state.lang];
+        const d = state.data;
+        const p = d.profile;
+        const name = PF.tx(p.name, state.lang) || 'Portfolio';
+        const title = PF.tx(p.title, state.lang);
+        const status = PF.tx(p.status, state.lang);
+        const locationText = PF.tx(p.location, state.lang);
+        const bio = PF.tx(p.bio, state.lang);
+        const photoSrc = PF.safeImage(p.photo);
+        const visibleSections = d.sections.filter((s) => s.visible !== false);
+
+        document.title = title ? name + ' — ' + title : name;
+
+        const topbar = el('header', { class: 'topbar no-print' },
+          el('div', { class: 'topbar-inner' },
+            el('a', { class: 'brand', href: '#top' },
+              el('span', { class: 'brand-dot' }),
+              el('span', {}, name)
+            ),
+            el('nav', { class: 'nav-links', 'aria-label': 'Sections' },
+              visibleSections.map((sec) =>
+                el('a', { href: '#' + sec.id }, PF.tx(sec.title, state.lang))
+              )
+            ),
+            el('div', { class: 'toolbar-actions' },
+              el('button', {
+                class: 'btn btn-sm',
+                type: 'button',
+                onclick: function () {
+                  state.lang = PF.applyLang(state.lang === 'ar' ? 'en' : 'ar');
+                  render();
+                }
+              }, PF.svgIcon('globe', 16), t.langSwitch),
+              el('button', {
+                class: 'btn btn-sm btn-icon',
+                type: 'button',
+                title: state.theme === 'dark' ? t.themeLight : t.themeDark,
+                'aria-label': state.theme === 'dark' ? t.themeLight : t.themeDark,
+                onclick: function () {
+                  state.theme = PF.applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                  render();
+                }
+              }, PF.svgIcon(state.theme === 'dark' ? 'sun' : 'moon', 16)),
+              el('button', {
+                class: 'btn btn-sm',
+                type: 'button',
+                onclick: function () { window.print(); }
+              }, PF.svgIcon('print', 16), t.print),
+              el('a', { class: 'btn btn-sm btn-primary', href: 'admin.html' },
+                PF.svgIcon('settings', 15), t.admin
+              )
+            )
+          )
+        );
+
+        const metaPills = [];
+        if (locationText) {
+          metaPills.push(el('span', { class: 'meta-pill' }, PF.svgIcon('location', 15), locationText));
+        }
+        if (p.email) {
+          metaPills.push(
+            el('a', { class: 'meta-pill', href: 'mailto:' + p.email },
+              PF.svgIcon('email', 15), p.email
+            )
+          );
+        }
+        if (p.phone) {
+          metaPills.push(
+            el('a', { class: 'meta-pill', href: 'tel:' + p.phone.replace(/\s+/g, ''), dir: 'ltr' },
+              PF.svgIcon('phone', 15), p.phone
+            )
+          );
+        }
+
+        const hero = el('section', { class: 'hero-card', id: 'top' },
+          el('div', { class: 'avatar-wrap' },
+            photoSrc
+              ? el('img', { src: photoSrc, alt: name })
+              : el('span', { class: 'avatar-initials' }, initials(name))
+          ),
+          el('div', { class: 'hero-body' },
+            status && el('div', { class: 'status-badge' },
+              el('span', { class: 'status-pulse' }),
+              status
+            ),
+            el('h1', { class: 'hero-name' }, name),
+            title && el('div', { class: 'hero-title' }, title),
+            bio && el('p', { class: 'hero-bio' }, bio),
+            metaPills.length > 0 && el('div', { class: 'meta-row' }, metaPills),
+            d.links.length > 0 && el('div', { class: 'links-row no-print' },
+              d.links.map((lnk) => {
+                const href = PF.safeUrl(lnk.url);
+                if (!href) return null;
+                const isExternal = /^https?:/i.test(href);
+                return el('a', {
+                  class: 'link-chip',
+                  href: href,
+                  target: isExternal ? '_blank' : null,
+                  rel: isExternal ? 'noopener noreferrer' : null
+                },
+                  PF.svgIcon(lnk.icon || 'other', 16),
+                  PF.tx(lnk.label, state.lang) || href
+                );
+              })
+            )
+          )
+        );
+
+        const sectionsNodes = visibleSections.length
+          ? visibleSections.map((sec) =>
+              el('section', { class: 'cv-section', id: sec.id },
+                el('div', { class: 'section-header' },
+                  el('h2', { class: 'section-title' }, PF.tx(sec.title, state.lang)),
+                  el('div', { class: 'section-line' })
+                ),
+                el('div', { class: 'layout-' + (sec.layout || 'timeline') },
+                  sec.items.map((item) => {
+                    const itemTitle = PF.tx(item.title, state.lang);
+                    const itemSub = PF.tx(item.sub, state.lang);
+                    const itemDesc = PF.tx(item.desc, state.lang);
+                    const itemHref = PF.safeUrl(item.linkUrl);
+                    const itemLinkLabel = PF.tx(item.linkLabel, state.lang) || itemHref;
+
+                    return el('article', { class: 'cv-card' },
+                      el('div', { class: 'cv-card-top' },
+                        itemTitle && el('h3', { class: 'cv-card-title' }, itemTitle),
+                        itemSub && el('span', { class: 'cv-card-sub' }, itemSub)
+                      ),
+                      itemDesc && el('p', { class: 'cv-card-desc' }, itemDesc),
+                      item.tags && item.tags.length > 0 && el('div', { class: 'tags-row' },
+                        item.tags.map((tg) => el('span', { class: 'tag' }, tg))
+                      ),
+                      itemHref && el('a', {
+                        class: 'card-link no-print',
+                        href: itemHref,
+                        target: /^https?:/i.test(itemHref) ? '_blank' : null,
+                        rel: /^https?:/i.test(itemHref) ? 'noopener noreferrer' : null
+                      },
+                        itemLinkLabel,
+                        PF.svgIcon('external', 14)
+                      )
+                    );
+                  })
+                )
+              )
+            )
+          : el('div', { class: 'panel muted' }, t.noSections);
+
+        const localNotice = state.hasLocalOverride
+          ? el('div', { class: 'admin-banner unsaved no-print' },
+              el('span', {}, t.localPreviewNote),
+              el('a', { class: 'btn btn-sm', href: 'admin.html' }, t.openAdmin)
+            )
+          : null;
+
+        const footer = el('footer', { class: 'site-footer no-print' },
+          el('span', {}, '© ' + new Date().getFullYear() + ' ' + name + ' · ' + t.rights),
+          el('a', { href: 'admin.html', class: 'btn btn-sm btn-ghost' },
+            PF.svgIcon('lock', 14), t.admin
+          )
+        );
+
+        document.getElementById('root').replaceChildren(
+          topbar,
+          el('main', { class: 'container' },
+            localNotice,
+            hero,
+            sectionsNodes,
+            footer
+          )
+        );
+      }
+
+      render();
+      PF.loadPortfolioState().then(function (loaded) {
+        state.data = loaded.data;
+        state.hasLocalOverride = loaded.hasLocalOverride;
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

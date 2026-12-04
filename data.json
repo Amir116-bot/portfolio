@@ -1,0 +1,279 @@
+{
+  "profile": {
+    "photo": "",
+    "name": {
+      "ar": "أمير ناصح",
+      "en": "Amir Nasseh"
+    },
+    "title": {
+      "ar": "مطور برمجيات وباحث في علوم الحاسوب",
+      "en": "Software Developer & Computer Science Researcher"
+    },
+    "status": {
+      "ar": "متاح للفرص الأكاديمية والمهنية",
+      "en": "Open to Research & Career Opportunities"
+    },
+    "location": {
+      "ar": "الجزائر",
+      "en": "Algeria"
+    },
+    "bio": {
+      "ar": "مطور ومهتم بعلوم الحاسوب وبناء الأنظمة البرمجية الحديثة وتطبيقات الويب. أسعى لتطوير حلول تقنية عملية عالية الجودة والانخراط في مشاريع بحثية ومهنية مؤثرة.",
+      "en": "Computer science enthusiast and software developer focused on building modern software systems and web applications. Passionate about crafting reliable technical solutions and contributing to impactful research and engineering projects."
+    },
+    "email": "nasssgamii@gmail.com",
+    "phone": ""
+  },
+  "links": [
+    {
+      "id": "lnk-email",
+      "icon": "email",
+      "label": {
+        "ar": "البريد الإلكتروني",
+        "en": "Email"
+      },
+      "url": "mailto:nasssgamii@gmail.com"
+    },
+    {
+      "id": "lnk-github",
+      "icon": "github",
+      "label": {
+        "ar": "GitHub",
+        "en": "GitHub"
+      },
+      "url": "https://github.com/Amir116-bot"
+    },
+    {
+      "id": "lnk-linkedin",
+      "icon": "linkedin",
+      "label": {
+        "ar": "LinkedIn",
+        "en": "LinkedIn"
+      },
+      "url": "https://www.linkedin.com/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-edu",
+      "layout": "timeline",
+      "visible": true,
+      "title": {
+        "ar": "التعليم",
+        "en": "Education"
+      },
+      "items": [
+        {
+          "id": "edu-1",
+          "title": {
+            "ar": "ماجستير في علوم الحاسوب",
+            "en": "Master's Degree in Computer Science"
+          },
+          "sub": {
+            "ar": "الجامعة · 2024 – الآن",
+            "en": "University · 2024 – Present"
+          },
+          "desc": {
+            "ar": "التركيز على هندسة البرمجيات، الأنظمة الموزعة، وتطوير التطبيقات القابلة للتوسع.",
+            "en": "Focused on software engineering, distributed systems, and scalable application architecture."
+          },
+          "tags": [
+            "Distributed Systems",
+            "Software Engineering",
+            "Algorithms"
+          ],
+          "linkLabel": {
+            "ar": "",
+            "en": ""
+          },
+          "linkUrl": ""
+        },
+        {
+          "id": "edu-2",
+          "title": {
+            "ar": "ليسانس في علوم الحاسوب",
+            "en": "Bachelor's Degree in Computer Science"
+          },
+          "sub": {
+            "ar": "الجامعة · 2021 – 2024",
+            "en": "University · 2021 – 2024"
+          },
+          "desc": {
+            "ar": "أساسيات البرمجة، هياكل البيانات، قواعد البيانات، وشبكات الحاسوب.",
+            "en": "Core foundations in programming, data structures, databases, and computer networks."
+          },
+          "tags": [
+            "Data Structures",
+            "Databases",
+            "Networking"
+          ],
+          "linkLabel": {
+            "ar": "",
+            "en": ""
+          },
+          "linkUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "sec-exp",
+      "layout": "timeline",
+      "visible": true,
+      "title": {
+        "ar": "الخبرات",
+        "en": "Experience"
+      },
+      "items": [
+        {
+          "id": "exp-1",
+          "title": {
+            "ar": "مطور ويب (مشاريع مستقلة)",
+            "en": "Web Developer (Freelance & Academic Projects)"
+          },
+          "sub": {
+            "ar": "عمل عن بُعد · 2024 – الآن",
+            "en": "Remote · 2024 – Present"
+          },
+          "desc": {
+            "ar": "تصميم وتطوير واجهات ويب متجاوبة وثنائية اللغة مع لوحات إدارة ديناميكية للمحتوى.",
+            "en": "Designing and building responsive bilingual web interfaces with dynamic content management panels."
+          },
+          "tags": [
+            "HTML/CSS",
+            "JavaScript",
+            "GitHub Pages"
+          ],
+          "linkLabel": {
+            "ar": "",
+            "en": ""
+          },
+          "linkUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "sec-proj",
+      "layout": "grid",
+      "visible": true,
+      "title": {
+        "ar": "المشاريع",
+        "en": "Projects"
+      },
+      "items": [
+        {
+          "id": "proj-1",
+          "title": {
+            "ar": "الموقع الشخصي والسيرة الذاتية الديناميكية",
+            "en": "Dynamic Bilingual Portfolio & CV"
+          },
+          "sub": {
+            "ar": "2026",
+            "en": "2026"
+          },
+          "desc": {
+            "ar": "موقع سيرة ذاتية شخصي يدعم العربية والإنجليزية مع لوحة تحكم متكاملة لإدارة الأقسام والعناصر وتحديثها بسهولة.",
+            "en": "Personal CV website supporting Arabic and English with an integrated Admin dashboard to add, edit, and organize sections dynamically."
+          },
+          "tags": [
+            "JavaScript",
+            "Responsive UI",
+            "RTL / LTR"
+          ],
+          "linkLabel": {
+            "ar": "معاينة الكود",
+            "en": "View Code"
+          },
+          "linkUrl": "https://github.com/Amir116-bot/portfolio"
+        },
+        {
+          "id": "proj-2",
+          "title": {
+            "ar": "مشروع التخرج",
+            "en": "Graduation Project"
+          },
+          "sub": {
+            "ar": "2025 – 2026",
+            "en": "2025 – 2026"
+          },
+          "desc": {
+            "ar": "يمكنك تعديل هذا العنصر من لوحة الأدمين لإضافة تفاصيل مشروعك والروابط والتقنيات المستخدمة.",
+            "en": "Edit this item from the Admin panel to showcase your project details, links, and technologies used."
+          },
+          "tags": [
+            "Python",
+            "Systems",
+            "API"
+          ],
+          "linkLabel": {
+            "ar": "",
+            "en": ""
+          },
+          "linkUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "sec-skills",
+      "layout": "chips",
+      "visible": true,
+      "title": {
+        "ar": "المهارات واللغات",
+        "en": "Skills & Languages"
+      },
+      "items": [
+        {
+          "id": "sk-1",
+          "title": {
+            "ar": "البرمجة وتطوير الويب",
+            "en": "Programming & Web Development"
+          },
+          "sub": {
+            "ar": "تقنيات أساسية",
+            "en": "Core Technologies"
+          },
+          "desc": {
+            "ar": "JavaScript, Python, Java, HTML5, CSS3, Git & GitHub",
+            "en": "JavaScript, Python, Java, HTML5, CSS3, Git & GitHub"
+          },
+          "tags": [
+            "JavaScript",
+            "Python",
+            "Java",
+            "HTML/CSS",
+            "Git"
+          ],
+          "linkLabel": {
+            "ar": "",
+            "en": ""
+          },
+          "linkUrl": ""
+        },
+        {
+          "id": "sk-2",
+          "title": {
+            "ar": "اللغات",
+            "en": "Languages"
+          },
+          "sub": {
+            "ar": "التواصل المهني والأكاديمي",
+            "en": "Academic & Professional"
+          },
+          "desc": {
+            "ar": "العربية (اللغة الأم)، الإنجليزية (جيد جداً)، الفرنسية (جيد)",
+            "en": "Arabic (Native), English (Very Good), French (Good)"
+          },
+          "tags": [
+            "Arabic",
+            "English",
+            "French"
+          ],
+          "linkLabel": {
+            "ar": "",
+            "en": ""
+          },
+          "linkUrl": ""
+        }
+      ]
+    }
+  ]
+}
